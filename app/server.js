@@ -63,7 +63,7 @@ function demoItinerary(trip) {
   }));
   return {
     mode: 'demo',
-    summary: `${nights + 1} days in ${c.name}, ${c.country} for ${travellers} — built around ${trip.interests || 'food and design'}. Demo data: connect n8n/Gemini/SerpApi for live prices.`,
+    summary: `${nights + 1} days in ${c.name}, ${c.country} for ${travellers} — built around ${trip.interests || 'food and design'}. Demo estimates shown.`,
     flights: [{ route: `${trip.origin || 'Riga'} → ${c.name} (${c.airport}) return`, detail: 'Direct where available, economy, cabin bag included (demo)', price: flightTotal }],
     hotels: [
       { name: c.hotel[0], detail: `Central, ${nights} nights, breakfast included (demo)`, price: hotelTotal },
@@ -119,7 +119,7 @@ function normaliseItinerary(raw, trip) {
     .map(b => ({ label: String(b.label || 'Item'), amount: num(b.amount) })).filter(b => b.amount > 0);
   return {
     mode: 'live',
-    summary: String(raw.summary || base.summary).slice(0, 1500),
+    summary: cleanSummary(raw.summary || base.summary),
     flights: (raw.flights?.length ? raw.flights : base.flights).slice(0, 3).map(f => ({ route: String(f.route || ''), detail: String(f.detail || ''), price: num(f.price) })),
     hotels: (raw.hotels?.length ? raw.hotels : base.hotels).slice(0, 3).map(h => ({ name: String(h.name || ''), detail: String(h.detail || ''), price: num(h.price) })),
     days: (raw.days?.length ? raw.days : base.days).slice(0, 14).map(d => ({ title: String(d.title || ''), plan: String(d.plan || '') })),
@@ -164,7 +164,82 @@ async function generateViaN8n(trip) {
   const base = demoItinerary(trip);
   return { ...base, mode: 'n8n', summary: String(text).slice(0, 4000) };
 }
-async function generateItinerary(trip) {
+
+const cleanSummary = s => String(s || '').replace(/\{[^}]*\}/g, '').replace(/\b(Gemini|SerpApi|API key|INVALID_ARGUMENT)\b[^.]*\.?/gi, '').replace(/\s+/g, ' ').trim().slice(0, 1500);
+
+// ---------------- Budget optimiser ----------------
+const itinTotal = it => it.budget.reduce((s, b) => s + (+b.amount || 0), 0);
+const shiftDate = (d, days) => { const x = new Date(d + 'T00:00:00Z'); if (isNaN(x)) return d; x.setUTCDate(x.getUTCDate() + days); return x.toISOString().slice(0, 10); };
+const fmtDate = d => { const x = new Date(d + 'T00:00:00Z'); return isNaN(x) ? d : x.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }); };
+// Cheapest sensible version of current quote: budget hotel, leaner food/activities.
+function trimmed(it, trip) {
+  const c = cityInfo(trip.destination), nights = nightsBetween(trip.startDate, trip.endDate);
+  const travellers = Math.max(1, +trip.travellers || 2);
+  const cheapestHotel = it.hotels?.length ? Math.min(...it.hotels.map(h => +h.price || Infinity)) : null;
+  const foodFloor = Math.round(c.food * 0.6) * travellers * (nights + 1);
+  const budget = it.budget.map(b => {
+    const l = b.label.toLowerCase();
+    if (l.includes('hotel') && Number.isFinite(cheapestHotel)) return { ...b, label: `Hotel (${nights} nights, budget option)`, amount: cheapestHotel };
+    if (l.includes('food')) return { ...b, amount: Math.min(b.amount, foodFloor) };
+    if (l.includes('activit')) return { ...b, amount: Math.round(b.amount * 0.5) };
+    return b;
+  });
+  const flight = budget.find(b => b.label.toLowerCase().includes('flight'))?.amount || 0;
+  const hotel = budget.find(b => b.label.toLowerCase().includes('hotel'))?.amount || 0;
+  const rest = budget.reduce((s, b) => s + b.amount, 0) - flight - hotel;
+  return { budget, flight, hotel, rest, total: flight + hotel + rest };
+}
+async function altWindows(trip, base) {
+  const shifts = [-14, -7, 7, 14];
+  if (!process.env.SERPAPI_KEY) { // demo: simulated seasonal variation, clearly labelled
+    const factors = { '-14': 0.82, '-7': 0.9, '7': 0.78, '14': 0.85 };
+    return shifts.map(sh => ({ startDate: shiftDate(trip.startDate, sh), endDate: shiftDate(trip.endDate, sh),
+      flight: Math.round(base.flight * factors[sh]), hotel: Math.round(base.hotel * factors[sh]),
+      total: Math.round((base.flight + base.hotel) * factors[sh]) + base.rest, simulated: true }));
+  }
+  const travellers = Math.max(1, +trip.travellers || 2);
+  const results = await Promise.all(shifts.map(async sh => {
+    const startDate = shiftDate(trip.startDate, sh), endDate = shiftDate(trip.endDate, sh);
+    try {
+      const [f, h] = await Promise.all([
+        iata(trip.origin) && iata(trip.destination)
+          ? serp({ engine: 'google_flights', departure_id: iata(trip.origin), arrival_id: iata(trip.destination), outbound_date: startDate, return_date: endDate, adults: travellers, currency: 'EUR' }).then(compactFlights)
+          : Promise.resolve([]),
+        serp({ engine: 'google_hotels', q: trip.destination, check_in_date: startDate, check_out_date: endDate, adults: travellers, currency: 'EUR' }).then(compactHotels),
+      ]);
+      const flight = Math.min(...f.map(x => +x.price || Infinity));
+      const hotel = Math.min(...h.map(x => +x.total || Infinity));
+      if (!Number.isFinite(flight) || !Number.isFinite(hotel)) return null;
+      return { startDate, endDate, flight, hotel, total: flight + hotel + base.rest };
+    } catch (e) { console.warn('alt window search failed:', e.message); return null; }
+  }));
+  return results.filter(Boolean);
+}
+async function optimiseBudget(trip, it) {
+  const budget = +trip.budget || 0, total = itinTotal(it);
+  if (!budget || total <= budget) { it.budgetStatus = { state: 'within', total, budget }; return it; }
+  const base = trimmed(it, trip);
+  const alts = (await altWindows(trip, base)).sort((a, b) => a.total - b.total);
+  const bestAlt = alts[0];
+  if (base.total <= budget && (!bestAlt || base.total <= bestAlt.total)) {
+    it.budget = base.budget;
+    it.budgetStatus = { state: 'within', total: base.total, budget, adjusted: true,
+      message: `Trimmed to fit: budget hotel and leaner food/activities bring this to ${eur(base.total)}, inside your ${eur(budget)} budget.` };
+    return it;
+  }
+  if (bestAlt && bestAlt.total <= budget) {
+    it.budgetStatus = { state: 'alternative', total, budget, alternative: bestAlt,
+      message: `Those dates come to ${eur(total)}, over your ${eur(budget)} budget. Same trip on ${fmtDate(bestAlt.startDate)} – ${fmtDate(bestAlt.endDate)} fits at ${eur(bestAlt.total)}${bestAlt.simulated ? ' (demo estimate)' : ''}.` };
+    return it;
+  }
+  const cheapest = Math.min(base.total, bestAlt?.total ?? Infinity);
+  it.budget = base.budget;
+  it.budgetStatus = { state: 'over', total: cheapest, budget, alternative: bestAlt || null, minimum: cheapest,
+    message: `Honestly, ${eur(budget)} is tight for this trip. Cheapest we found${bestAlt ? ` (${fmtDate(bestAlt.startDate)} – ${fmtDate(bestAlt.endDate)})` : ''} is ${eur(cheapest)} — that's the minimum realistic budget${bestAlt?.simulated ? ' (demo estimate)' : ''}.` };
+  return it;
+}
+
+async function generateItineraryRaw(trip) {
   if (process.env.N8N_WEBHOOK_URL) {
     try { return await generateViaN8n(trip); }
     catch (e) { console.warn('n8n generation failed, trying next:', e.message); }
@@ -174,12 +249,13 @@ async function generateItinerary(trip) {
     catch (e) {
       console.warn('live generation failed, demo fallback:', e.message);
       const d = demoItinerary(trip);
-      d.summary += ` (Live search failed: ${e.message} — demo fallback shown.)`;
+      d.summary += ' Live prices unavailable right now, estimates shown.';
       return d;
     }
   }
   return demoItinerary(trip);
 }
+async function generateItinerary(trip) { return optimiseBudget(trip, await generateItineraryRaw(trip)); }
 const genMode = () => process.env.N8N_WEBHOOK_URL ? 'n8n' : (process.env.GEMINI_API_KEY && process.env.SERPAPI_KEY) ? 'live' : 'demo';
 
 // ---------------- Email ----------------
@@ -212,6 +288,7 @@ function quoteEmailHtml(q) {
       <div style="font-size:28px;font-weight:bold">Your trip to ${esc(q.trip.destination)}</div></td></tr></table>
     </div>
     <div style="padding:24px 28px">
+      ${it.budgetStatus?.message ? `<div style="background:${it.budgetStatus.state === 'within' ? '#EEF3E9' : '#F3DFA7'};border-radius:18px;padding:14px 16px;margin-bottom:16px;font-weight:bold;color:${BLUE}">${esc(it.budgetStatus.message)}</div>` : ''}
       <p>Hi ${esc(q.trip.clientName)},</p><p style="font-size:16px;line-height:1.6">${esc(it.summary)}</p>
       <p><span style="background:${CREAM};border:1px solid #E3E8DE;border-radius:999px;padding:6px 13px;font-weight:bold;color:${BLUE}">${esc(q.trip.startDate)} → ${esc(q.trip.endDate)}</span>
       <span style="background:${CREAM};border:1px solid #E3E8DE;border-radius:999px;padding:6px 13px;font-weight:bold;color:${BLUE}">${esc(q.trip.travellers)} travellers</span></p>
@@ -313,7 +390,8 @@ const server = http.createServer(async (req, res) => {
       return res.end(fs.readFileSync(file));
     }
     res.writeHead(404); res.end('Not found');
-  } catch (e) { console.error(e); json(res, 500, { error: e.message }); }
+  } catch (e) { console.error(e); json(res, 500, { error: 'Something went wrong on our side. Please try again.' }); }
 });
 if (require.main === module) server.listen(PORT, () => console.log(`Scandi → http://localhost:${PORT} (${genMode()} mode)`));
 module.exports = server;
+

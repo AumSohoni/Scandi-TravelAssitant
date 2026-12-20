@@ -238,3 +238,9 @@ img,svg{max-width:100%}
   .actions a{grid-column:auto}
 }
 @media(prefers-reduced-motion:reduce){.nav-indicator{transition:none}html{scroll-behavior:auto}}
+
+.budget-banner{display:flex;flex-direction:column;gap:3px;border-radius:20px;padding:15px 18px;margin:14px 0 4px;font-size:14.5px;line-height:1.5}
+.budget-banner b{font-size:12px;text-transform:uppercase;letter-spacing:.09em}
+.banner-within{background:#EEF3E9;color:var(--ink);border:1px solid var(--sage)}
+.banner-alt{background:var(--lime);color:var(--ink)}
+.banner-over{background:#F3DFA7;color:var(--ink)}

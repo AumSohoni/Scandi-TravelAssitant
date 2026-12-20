@@ -148,6 +148,10 @@ function renderQuote(q) {
       <span><small>Travellers</small>${esc(q.trip.travellers)}</span>
       <span><small>Budget</small>${eur(q.trip.budget)}</span>
     </div>
+    ${(() => { const bs = it.budgetStatus; if (!bs) return '';
+      const cls = bs.state === 'within' ? 'banner-within' : bs.state === 'alternative' ? 'banner-alt' : 'banner-over';
+      const head = bs.state === 'within' ? 'Within budget' : bs.state === 'alternative' ? 'Better dates for your budget' : 'Over budget';
+      return `<div class="budget-banner ${cls}"><b>${head}</b><span>${esc(bs.message || (eur(q.total) + ' total vs ' + eur(q.trip.budget) + ' budget.'))}</span></div>`; })()}
     <p class="summary">${esc(it.summary)}</p>
     <div class="qsec"><h4>${ICONS.plane} Flights</h4>
       <div class="option-grid">${it.flights.map((f, i) => `
