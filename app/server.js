@@ -266,7 +266,8 @@ const MIME = { '.html':'text/html', '.css':'text/css', '.js':'text/javascript', 
 
 const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, 'http://localhost');
-  const p = url.pathname;
+  let p = url.pathname;
+  if (p.startsWith('/api/quote/')) p = p.slice(4);
   try {
     if (p === '/api/health') return json(res, 200, { ok: true, mode: genMode(), email: (process.env.GMAIL_ACCESS_TOKEN || process.env.SMTP_HOST || process.env.SMTP_USER) ? 'live' : 'demo-preview' });
     if (p === '/api/itineraries' && req.method === 'POST') {
