@@ -14,7 +14,7 @@ if (fs.existsSync(envPath)) {
   }
 }
 const PORT = process.env.PORT || 3000;
-const DATA_FILE = path.join(__dirname, 'data', 'quotes.json');
+const DATA_FILE = process.env.VERCEL ? '/tmp/quotes.json' : path.join(__dirname, 'data', 'quotes.json');
 const PUBLIC = path.join(__dirname, 'public');
 
 function loadQuotes() {
