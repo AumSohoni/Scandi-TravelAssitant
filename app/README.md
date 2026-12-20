@@ -35,15 +35,41 @@ Tromsø, Rovaniemi; email "sending" saves an HTML preview to
 
 ## Go live
 
-Copy `.env.example` to `.env` (never commit it):
+Generation priority: **n8n webhook → Gemini + SerpApi live → demo**.
+Copy `.env.example` to `.env` locally (never commit it), or in Codespaces set
+secrets under **repo Settings → Secrets and variables → Codespaces**, then
+restart the codespace — they arrive as env vars automatically.
+
+### Recommended in Codespaces: Gemini + SerpApi
+
+Set two secrets, restart, done — live Google Flights + Google Hotels prices
+feed Gemini with the knowledge-base excerpt, returning structured quote JSON:
+
+| Secret | Where to get it |
+|---|---|
+| `GEMINI_API_KEY` | Google AI Studio → API keys |
+| `SERPAPI_KEY` | serpapi.com → dashboard |
+| `GEMINI_MODEL` | Optional, default `gemini-3-flash-preview` |
+
+### Alternative: n8n webhook
 
 | Variable | Purpose |
 |---|---|
-| `N8N_WEBHOOK_URL` | Live generation via the n8n RAG workflow in `../workflows/` (Gemini + knowledge base + SerpApi Google Flights/Hotels + weather). Publish the workflow / add a Webhook trigger and paste its URL. |
-| `GEMINI_API_KEY` | Reserved for direct Gemini generation. |
-| `SERPAPI_KEY` | Reserved for direct flights/hotels calls (currently used inside n8n). |
-| `GMAIL_FROM` + `GMAIL_ACCESS_TOKEN` | Send quotes via Gmail API. |
-| `SMTP_HOST/PORT/USER/PASS/FROM` | Or send via SMTP (`npm i nodemailer` first). |
+| `N8N_WEBHOOK_URL` | Live generation via the n8n RAG workflow in `../workflows/`. Publish the workflow / add a Webhook trigger and paste its URL. Takes priority when set. |
+
+> **Tunnel note:** a Codespace cannot reach n8n on your laptop's
+> `localhost:5678`. Either run this app locally next to n8n, expose n8n with a
+> tunnel (Cloudflare Tunnel / ngrok) and use that public webhook URL, or use
+> the Gemini + SerpApi mode above, which needs no n8n at runtime.
+
+### Sending quotes by Gmail
+
+| Variable | Purpose |
+|---|---|
+| `GMAIL_FROM` + `GMAIL_ACCESS_TOKEN` | Send via Gmail API with an OAuth access token for the sending account (tokens expire ~1h; fine for demos). |
+| `SMTP_USER` + `SMTP_PASS` | Easier: Gmail **App Password** (Google Account → Security → 2-Step Verification → App passwords). Defaults to `smtp.gmail.com:587`. Run `npm i nodemailer` first. Set as Codespace secrets too. |
+
+Sending stays blocked until a human approves the quote, in every mode.
 
 ## API
 

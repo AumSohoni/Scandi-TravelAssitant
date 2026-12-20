@@ -79,6 +79,80 @@ function demoItinerary(trip) {
     tips: ['Card payments everywhere; cash rarely needed.', 'Book popular restaurants ahead.', 'Prices are estimates until live search is connected.'],
   };
 }
+// ---- Live generation: SerpApi (flights/hotels) + Gemini, no n8n needed ----
+const AIRPORTS = { riga:'RIX', copenhagen:'CPH', stockholm:'ARN', oslo:'OSL', bergen:'BGO', helsinki:'HEL', reykjavik:'KEF', tromso:'TOS', rovaniemi:'RVN', tallinn:'TLL', vilnius:'VNO', kaunas:'KUN', london:'LON', berlin:'BER', warsaw:'WAW' };
+const iata = s => { const v = String(s || '').trim(); if (/^[A-Z]{3}$/.test(v)) return v; const k = Object.keys(AIRPORTS).find(x => v.toLowerCase().includes(x)); return k ? AIRPORTS[k] : null; };
+function kbExcerpt(dest) {
+  try {
+    const kb = fs.readFileSync(path.join(__dirname, '..', 'knowledge-base', 'scandinavia-guide.md'), 'utf8');
+    const name = (dest || '').split(/[,\s]/)[0];
+    const idx = name ? kb.toLowerCase().indexOf('### ' + name.toLowerCase()) : -1;
+    return idx >= 0 ? kb.slice(idx, idx + 6000) : kb.slice(0, 6000);
+  } catch { return ''; }
+}
+async function serp(params) {
+  const u = new URL('https://serpapi.com/search.json');
+  Object.entries({ ...params, api_key: process.env.SERPAPI_KEY }).forEach(([k, v]) => v != null && v !== '' && u.searchParams.set(k, v));
+  const res = await fetch(u);
+  if (!res.ok) throw new Error('SerpApi ' + res.status);
+  return res.json();
+}
+const compactFlights = d => [...(d.best_flights || []), ...(d.other_flights || [])].slice(0, 5).map(f => ({
+  price: f.price, type: f.type, total_duration_min: f.total_duration,
+  legs: (f.flights || []).map(l => ({ airline: l.airline, flight: l.flight_number, from: l.departure_airport?.id, depart: l.departure_airport?.time, to: l.arrival_airport?.id, arrive: l.arrival_airport?.time })),
+}));
+const compactHotels = d => (d.properties || []).slice(0, 6).map(h => ({
+  name: h.name, price_per_night: h.rate_per_night?.extracted_lowest, total: h.total_rate?.extracted_lowest,
+  rating: h.overall_rating, reviews: h.reviews, type: h.type, amenities: (h.amenities || []).slice(0, 5),
+}));
+function parseJsonLoose(text) {
+  const clean = String(text).replace(/```json|```/g, '').trim();
+  try { return JSON.parse(clean); } catch {}
+  const a = clean.indexOf('{'), b = clean.lastIndexOf('}');
+  if (a >= 0 && b > a) return JSON.parse(clean.slice(a, b + 1));
+  throw new Error('Gemini did not return JSON');
+}
+function normaliseItinerary(raw, trip) {
+  const base = demoItinerary(trip);
+  const num = v => Math.max(0, Math.round(+v || 0));
+  const budget = (Array.isArray(raw.budget) && raw.budget.length ? raw.budget : base.budget)
+    .map(b => ({ label: String(b.label || 'Item'), amount: num(b.amount) })).filter(b => b.amount > 0);
+  return {
+    mode: 'live',
+    summary: String(raw.summary || base.summary).slice(0, 1500),
+    flights: (raw.flights?.length ? raw.flights : base.flights).slice(0, 3).map(f => ({ route: String(f.route || ''), detail: String(f.detail || ''), price: num(f.price) })),
+    hotels: (raw.hotels?.length ? raw.hotels : base.hotels).slice(0, 3).map(h => ({ name: String(h.name || ''), detail: String(h.detail || ''), price: num(h.price) })),
+    days: (raw.days?.length ? raw.days : base.days).slice(0, 14).map(d => ({ title: String(d.title || ''), plan: String(d.plan || '') })),
+    budget: budget.length ? budget : base.budget,
+    tips: (raw.tips?.length ? raw.tips : base.tips).slice(0, 5).map(String),
+  };
+}
+async function generateLive(trip) {
+  const travellers = Math.max(1, +trip.travellers || 2);
+  const [flights, hotels] = await Promise.all([
+    iata(trip.origin) && iata(trip.destination)
+      ? serp({ engine: 'google_flights', departure_id: iata(trip.origin), arrival_id: iata(trip.destination), outbound_date: trip.startDate, return_date: trip.endDate, adults: travellers, currency: 'EUR' }).then(compactFlights).catch(e => { console.warn('flights:', e.message); return []; })
+      : Promise.resolve([]),
+    serp({ engine: 'google_hotels', q: trip.destination, check_in_date: trip.startDate, check_out_date: trip.endDate, adults: travellers, currency: 'EUR' }).then(compactHotels).catch(e => { console.warn('hotels:', e.message); return []; }),
+  ]);
+  const model = process.env.GEMINI_MODEL || 'gemini-3-flash-preview';
+  const prompt = `You are a human travel agent writing a client quote. Concise, simple, warm. No AI-sounding filler, no emojis.
+Trip: ${JSON.stringify(trip)}
+Live flight options (EUR, total for all travellers unless stated): ${JSON.stringify(flights)}
+Live hotel options (EUR): ${JSON.stringify(hotels)}
+Destination knowledge (estimates only): ${kbExcerpt(trip.destination)}
+Rules: use ONLY the live prices above for flights/hotels, never invent live prices; if a list is empty, say price to confirm and estimate clearly in budget. Pick best-value flight and 2 hotels (one comfortable, one budget). Budget lines must sum sensibly vs client budget €${trip.budget || '?'}. Day plan short, one line each.
+Reply with ONLY valid JSON, this exact shape:
+{"summary":"2-3 short sentences","flights":[{"route":"","detail":"","price":0}],"hotels":[{"name":"","detail":"","price":0}],"days":[{"title":"","plan":""}],"budget":[{"label":"Flights","amount":0},{"label":"Hotel","amount":0},{"label":"Food & drink","amount":0},{"label":"Activities & local transport","amount":0}],"tips":["","",""]}`;
+  const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
+    method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': process.env.GEMINI_API_KEY },
+    body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }], generationConfig: { temperature: 0.4, responseMimeType: 'application/json' } }),
+  });
+  if (!res.ok) throw new Error('Gemini ' + res.status + ' ' + (await res.text()).slice(0, 200));
+  const data = await res.json();
+  const text = data.candidates?.[0]?.content?.parts?.map(p => p.text).join('') || '';
+  return normaliseItinerary(parseJsonLoose(text), trip);
+}
 async function generateViaN8n(trip) {
   const res = await fetch(process.env.N8N_WEBHOOK_URL, {
     method: 'POST', headers: { 'Content-Type': 'application/json' },
@@ -93,10 +167,20 @@ async function generateViaN8n(trip) {
 async function generateItinerary(trip) {
   if (process.env.N8N_WEBHOOK_URL) {
     try { return await generateViaN8n(trip); }
-    catch (e) { console.warn('n8n generation failed, demo fallback:', e.message); }
+    catch (e) { console.warn('n8n generation failed, trying next:', e.message); }
+  }
+  if (process.env.GEMINI_API_KEY && process.env.SERPAPI_KEY) {
+    try { return await generateLive(trip); }
+    catch (e) {
+      console.warn('live generation failed, demo fallback:', e.message);
+      const d = demoItinerary(trip);
+      d.summary += ` (Live search failed: ${e.message} — demo fallback shown.)`;
+      return d;
+    }
   }
   return demoItinerary(trip);
 }
+const genMode = () => process.env.N8N_WEBHOOK_URL ? 'n8n' : (process.env.GEMINI_API_KEY && process.env.SERPAPI_KEY) ? 'live' : 'demo';
 
 // ---------------- Email ----------------
 function quoteEmailHtml(q) {
@@ -131,9 +215,10 @@ async function sendEmail(q) {
     return { mode: 'gmail', to: q.trip.clientEmail, subject };
   }
   // SMTP via nodemailer if installed and configured
-  if (process.env.SMTP_HOST) {
+  if (process.env.SMTP_HOST || (process.env.SMTP_USER && process.env.SMTP_PASS)) {
     let nodemailer; try { nodemailer = require('nodemailer'); } catch { throw new Error('SMTP configured but nodemailer not installed: npm i nodemailer'); }
-    const t = nodemailer.createTransport({ host: process.env.SMTP_HOST, port: +process.env.SMTP_PORT || 587, secure: process.env.SMTP_SECURE === 'true', auth: process.env.SMTP_USER ? { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS } : undefined });
+    // SMTP_USER + SMTP_PASS alone = Gmail with an App Password (smtp.gmail.com)
+    const t = nodemailer.createTransport({ host: process.env.SMTP_HOST || 'smtp.gmail.com', port: +process.env.SMTP_PORT || 587, secure: process.env.SMTP_SECURE === 'true', auth: process.env.SMTP_USER ? { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS } : undefined });
     await t.sendMail({ from: process.env.SMTP_FROM || process.env.SMTP_USER, to: q.trip.clientEmail, subject, html });
     return { mode: 'smtp', to: q.trip.clientEmail, subject };
   }
@@ -154,7 +239,7 @@ const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, 'http://localhost');
   const p = url.pathname;
   try {
-    if (p === '/api/health') return json(res, 200, { ok: true, mode: process.env.N8N_WEBHOOK_URL ? 'n8n' : 'demo', email: (process.env.GMAIL_ACCESS_TOKEN || process.env.SMTP_HOST) ? 'live' : 'demo-preview' });
+    if (p === '/api/health') return json(res, 200, { ok: true, mode: genMode(), email: (process.env.GMAIL_ACCESS_TOKEN || process.env.SMTP_HOST || process.env.SMTP_USER) ? 'live' : 'demo-preview' });
     if (p === '/api/itineraries' && req.method === 'POST') {
       const trip = await body(req);
       if (!trip.destination || !trip.clientEmail) return json(res, 400, { error: 'destination and clientEmail required' });
@@ -200,5 +285,5 @@ const server = http.createServer(async (req, res) => {
     res.writeHead(404); res.end('Not found');
   } catch (e) { console.error(e); json(res, 500, { error: e.message }); }
 });
-if (require.main === module) server.listen(PORT, () => console.log(`Scandinavian Travel Assistant → http://localhost:${PORT} (${process.env.N8N_WEBHOOK_URL ? 'n8n mode' : 'demo mode'})`));
+if (require.main === module) server.listen(PORT, () => console.log(`Scandinavian Travel Assistant → http://localhost:${PORT} (${genMode()} mode)`));
 module.exports = server;
