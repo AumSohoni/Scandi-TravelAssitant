@@ -9,6 +9,31 @@ Ask it for a trip — destination, dates, interests, budget — and it returns a
 structured Markdown itinerary: live flight options, 2–3 hotel picks per city,
 a day-by-day plan, a budget table, and practical tips. Estimates from the
 knowledge base are always labelled as estimates; live prices come from tools.
+Replies are kept short and plain, like a human travel agent, not AI fluff.
+
+## Quote Studio app (`app/`)
+
+A mini-Toursoft front end on top of the assistant, zero dependencies
+(plain Node + vanilla JS, no build step):
+
+- **New Trip form** — client, origin, destination, dates, travellers,
+  budget, interests → AI generates the itinerary and a draft quote
+- **Human approval gate** — quotes move `draft → approved → sent`, and
+  sending is blocked server-side (403) until a human approves
+- **Client email** — approved quotes send as a professional quote email
+  via Gmail (SMTP App Password or Gmail API); demo mode saves a preview
+- **Saved quotes** with status, editable quote, printable quote page
+- **Three generation modes**, in priority order: n8n webhook
+  (`POST /webhook/travel-quote` on the published workflow) →
+  direct Gemini + SerpApi live mode → realistic demo data
+
+Runs anywhere: `cd app && node server.js` (http://localhost:3000), or open
+the repo in **GitHub Codespaces** — the devcontainer forwards port 3000.
+See [`app/README.md`](app/README.md) for env vars and the API.
+
+**Live test (20 Dec 2026):** Riga → Copenhagen, 14–17 May 2027, 2 people,
+€1,200 budget → airBaltic direct €201, hotels €265–€430, total quote
+**€1,191**, generated in Codespaces live mode and saved as a draft.
 
 ## Architecture
 
@@ -19,11 +44,13 @@ flowchart LR
         C --> VS1[(Simple Vector Store<br/>memoryKey: scandinavia_kb<br/>mode: insert)]
         DL[Default Data Loader] --> VS1
         TS[Recursive Character<br/>Text Splitter 1200/150] --> DL
-        E1[Gemini Embeddings<br/>text-embedding-004] --> VS1
+        E1[Gemini Embeddings<br/>gemini-embedding-001] --> VS1
     end
 
     subgraph Assistant["02 · Travel Assistant"]
         CT[Chat Trigger<br/>hosted chat] --> AG[AI Agent<br/>Gemini 3 Flash<br/>system prompt + intake]
+        WH[Webhook<br/>POST /webhook/travel-quote] --> AG
+        APP[Quote Studio app<br/>draft → approve → send] --> WH
         MEM[Simple Memory<br/>window 20] --> AG
         AG -->|tool| KB[scandinavia_knowledge_base<br/>Vector Store Tool]
         KB --> VS2[(Simple Vector Store<br/>scandinavia_kb<br/>retrieve-as-tool, topK 6)]
@@ -49,7 +76,7 @@ flowchart LR
    (standalone, no file hosting needed), chunks it on paragraph boundaries
    (~1,200 chars), passes chunks through a Default Data Loader + Recursive
    Character Text Splitter (1,200/150 overlap), embeds them with Gemini
-   `text-embedding-004`, and inserts them into n8n's Simple (in-memory)
+   `gemini-embedding-001`, and inserts them into n8n's Simple (in-memory)
    Vector Store under the key `scandinavia_kb`.
 3. **Retrieval** — in workflow `02`, the agent's first tool is a Vector Store
    Tool over the same `scandinavia_kb` store (retrieve-as-tool, topK 6). The
@@ -109,7 +136,7 @@ check these first (they are the most version-sensitive):
   `return_date`, `adults`, `q`, `check_in_date`, `check_out_date`,
   `latitude`, `longitude`).
 - **Gemini model names**: `models/gemini-3-flash-preview` (chat) and
-  `models/text-embedding-004` (embeddings) — swap to whatever your API key
+  `models/gemini-embedding-001` (embeddings) — swap to whatever your API key
   has access to. Ingestion and retrieval embeddings **must** use the same model.
 
 ## Test prompts
@@ -160,6 +187,11 @@ check these first (they are the most version-sensitive):
 ```
 scandinavian-travel-assistant/
 ├── README.md
+├── .devcontainer/                    # Codespaces: port 3000 forwarded
+├── app/                              # Quote Studio (see app/README.md)
+│   ├── server.js                     # API, generation modes, email, approval gate
+│   ├── public/                       # SPA: trip form, quote view, editor
+│   └── test/smoke.js                 # end-to-end smoke tests
 ├── knowledge-base/
 │   └── scandinavia-guide.md          # RAG corpus (source of truth)
 └── workflows/

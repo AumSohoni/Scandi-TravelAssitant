@@ -4,7 +4,6 @@ A mini-Toursoft for Aum Sohoni's portfolio: create a trip, generate an AI
 itinerary, edit the quote, **human-approve it**, then send a client-ready
 quote by email. Zero dependencies, no build step — plain Node + vanilla JS.
 
-![Screenshot placeholder](docs/screenshot.png)
 
 ## Architecture
 
