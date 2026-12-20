@@ -183,27 +183,56 @@ async function generateItinerary(trip) {
 const genMode = () => process.env.N8N_WEBHOOK_URL ? 'n8n' : (process.env.GEMINI_API_KEY && process.env.SERPAPI_KEY) ? 'live' : 'demo';
 
 // ---------------- Email ----------------
+const FLAG_SVG = {
+  Denmark: '<svg width="46" height="34" viewBox="0 0 60 44"><rect width="60" height="44" fill="#c8102e"/><rect x="17" width="9" height="44" fill="#fff"/><rect y="17.5" width="60" height="9" fill="#fff"/></svg>',
+  Sweden: '<svg width="46" height="34" viewBox="0 0 60 44"><rect width="60" height="44" fill="#006aa7"/><rect x="17" width="9" height="44" fill="#fecc00"/><rect y="17.5" width="60" height="9" fill="#fecc00"/></svg>',
+  Finland: '<svg width="46" height="34" viewBox="0 0 60 44"><rect width="60" height="44" fill="#fff"/><rect x="17" width="11" height="44" fill="#002f6c"/><rect y="16.5" width="60" height="11" fill="#002f6c"/></svg>',
+  Norway: '<svg width="46" height="34" viewBox="0 0 60 44"><rect width="60" height="44" fill="#ba0c2f"/><rect x="14" width="15" height="44" fill="#fff"/><rect y="14.5" width="60" height="15" fill="#fff"/><rect x="17" width="9" height="44" fill="#00205b"/><rect y="17.5" width="60" height="9" fill="#00205b"/></svg>',
+  Iceland: '<svg width="46" height="34" viewBox="0 0 60 44"><rect width="60" height="44" fill="#02529c"/><rect x="14" width="15" height="44" fill="#fff"/><rect y="14.5" width="60" height="15" fill="#fff"/><rect x="17" width="9" height="44" fill="#dc1e35"/><rect y="17.5" width="60" height="9" fill="#dc1e35"/></svg>',
+};
 function quoteEmailHtml(q) {
   const it = q.itinerary;
+  const info = cityInfo(q.trip.destination);
   const total = it.budget.reduce((s, b) => s + (+b.amount || 0), 0);
-  const rows = it.budget.map(b => `<tr><td style="padding:6px 0">${esc(b.label)}</td><td style="text-align:right">${eur(b.amount)}</td></tr>`).join('');
-  const days = it.days.map((d, i) => `<p><b>Day ${i + 1} — ${esc(d.title)}</b><br>${esc(d.plan)}</p>`).join('');
-  const flights = it.flights.map(f => `<li>${esc(f.route)} — ${esc(f.detail)} — <b>${eur(f.price)}</b></li>`).join('');
-  const hotels = it.hotels.map(h => `<li>${esc(h.name)} — ${esc(h.detail)} — <b>${eur(h.price)}</b></li>`).join('');
-  return `<!doctype html><html><body style="font-family:Arial,sans-serif;color:#17202a;max-width:640px;margin:auto;padding:24px">
-  <h1 style="color:#0b5563">Your trip to ${esc(q.trip.destination)}</h1>
-  <p>Hi ${esc(q.trip.clientName)},</p><p>${esc(it.summary)}</p>
-  <p><b>Dates:</b> ${esc(q.trip.startDate)} → ${esc(q.trip.endDate)} · <b>Travellers:</b> ${esc(q.trip.travellers)}</p>
-  <h3>Flights</h3><ul>${flights}</ul><h3>Hotel options</h3><ul>${hotels}</ul>
-  <h3>Day by day</h3>${days}
-  <h3>Quote</h3><table style="width:100%;border-collapse:collapse">${rows}
-  <tr style="border-top:2px solid #0b5563;font-weight:bold"><td style="padding:8px 0">Total</td><td style="text-align:right">${eur(total)}</td></tr></table>
-  <p style="color:#666;font-size:13px">Prices subject to availability at booking. Reply to this email and we'll lock it in.</p>
-  <p>— Scandinavian Travel Assistant</p></body></html>`;
+  const BLUE = '#0a2a5e', YELLOW = '#ffc61a', CREAM = '#fff6df';
+  const rows = it.budget.map(b => `<tr><td style="padding:9px 14px;border-bottom:1px solid #f0e6cb">${esc(b.label)}</td><td style="padding:9px 14px;border-bottom:1px solid #f0e6cb;text-align:right;font-weight:bold">${eur(b.amount)}</td></tr>`).join('');
+  const days = it.days.map((d, i) => `<tr><td style="width:44px;vertical-align:top;padding:8px 0"><span style="display:inline-block;width:34px;height:34px;line-height:34px;text-align:center;border-radius:50%;background:${BLUE};color:${YELLOW};font-weight:bold">${i + 1}</span></td><td style="padding:8px 0"><b style="color:${BLUE}">${esc(d.title)}</b><br><span style="color:#3d4c66">${esc(d.plan)}</span></td></tr>`).join('');
+  const option = (title, detail, price) => `<td style="width:50%;vertical-align:top;padding:0 6px"><div style="border:2px solid ${YELLOW};border-radius:14px;padding:16px;background:#fff"><b style="color:${BLUE};font-size:16px">${esc(title)}</b><p style="color:#5b6b84;margin:6px 0">${esc(detail)}</p><div style="font-size:20px;font-weight:bold;color:${BLUE}">${eur(price)}</div></div></td>`;
+  const flights = it.flights.map(f => option(f.route, f.detail, f.price)).join('');
+  const hotels = it.hotels.map(h => option(h.name, h.detail, h.price)).join('');
+  const tips = (it.tips || []).map(t => `<span style="display:inline-block;background:#dbe9fb;color:${BLUE};border-radius:99px;padding:6px 12px;margin:0 6px 8px 0;font-size:13px;font-weight:bold">${esc(t)}</span>`).join('');
+  return `<!doctype html><html><head><meta charset="utf-8"><title>Scandi quote — ${esc(q.trip.destination)}</title></head>
+  <body style="font-family:Arial,Helvetica,sans-serif;color:#14213d;background:${CREAM};margin:0;padding:24px 12px">
+  <div style="max-width:680px;margin:auto;background:#fffdf6;border:2px solid #eadfc2;border-radius:20px;overflow:hidden">
+    <div style="background:${BLUE};color:#fff;padding:26px 28px;border-bottom:6px solid ${YELLOW}">
+      <div style="font-size:30px;font-weight:bold;letter-spacing:.5px">Scandi</div>
+      <div style="color:#ffe08a;font-weight:bold">Your Scandinavian trip planner</div>
+      <table style="margin-top:18px"><tr><td style="vertical-align:middle;padding-right:12px">${FLAG_SVG[info.country] || FLAG_SVG.Sweden}</td>
+      <td><div style="color:#ffe08a;font-weight:bold">${esc(info.country)}</div>
+      <div style="font-size:28px;font-weight:bold">Your trip to ${esc(q.trip.destination)}</div></td></tr></table>
+    </div>
+    <div style="padding:24px 28px">
+      <p>Hi ${esc(q.trip.clientName)},</p><p style="font-size:16px;line-height:1.6">${esc(it.summary)}</p>
+      <p><span style="background:${CREAM};border:1.5px solid #eadfc2;border-radius:99px;padding:6px 13px;font-weight:bold;color:${BLUE}">${esc(q.trip.startDate)} → ${esc(q.trip.endDate)}</span>
+      <span style="background:${CREAM};border:1.5px solid #eadfc2;border-radius:99px;padding:6px 13px;font-weight:bold;color:${BLUE}">${esc(q.trip.travellers)} travellers</span></p>
+      <h3 style="color:${BLUE};text-transform:uppercase;letter-spacing:.1em;font-size:14px">Flights</h3>
+      <table style="width:100%;border-collapse:separate;border-spacing:0"><tr>${flights}</tr></table>
+      <h3 style="color:${BLUE};text-transform:uppercase;letter-spacing:.1em;font-size:14px">Hotel options</h3>
+      <table style="width:100%;border-collapse:separate;border-spacing:0"><tr>${hotels}</tr></table>
+      <h3 style="color:${BLUE};text-transform:uppercase;letter-spacing:.1em;font-size:14px">Day by day</h3>
+      <table style="width:100%;border-collapse:collapse">${days}</table>
+      <h3 style="color:${BLUE};text-transform:uppercase;letter-spacing:.1em;font-size:14px">Quote</h3>
+      <table style="width:100%;border-collapse:collapse;border:1.5px solid #eadfc2;border-radius:14px">${rows}
+      <tr style="background:${BLUE};color:#fff;font-size:18px"><td style="padding:12px 14px;font-weight:bold">Total</td><td style="padding:12px 14px;text-align:right;font-weight:bold;color:${YELLOW}">${eur(total)}</td></tr></table>
+      ${tips ? `<h3 style="color:${BLUE};text-transform:uppercase;letter-spacing:.1em;font-size:14px">Good to know</h3><p>${tips}</p>` : ''}
+      <p style="color:#5b6b84;font-size:13px">Prices subject to availability at booking. Reply to this email and we'll lock it in.</p>
+      <p>— Scandi, your Scandinavian trip planner</p>
+    </div>
+  </div></body></html>`;
 }
 async function sendEmail(q) {
   const html = quoteEmailHtml(q);
-  const subject = `Your ${q.trip.destination} trip quote — ${q.trip.startDate} to ${q.trip.endDate}`;
+  const subject = `Scandi quote: your ${q.trip.destination} trip — ${q.trip.startDate} to ${q.trip.endDate}`;
   // Gmail API with a user OAuth access token (placeholder integration)
   if (process.env.GMAIL_ACCESS_TOKEN && process.env.GMAIL_FROM) {
     const raw = Buffer.from(`From: ${process.env.GMAIL_FROM}\r\nTo: ${q.trip.clientEmail}\r\nSubject: ${subject}\r\nMIME-Version: 1.0\r\nContent-Type: text/html; charset=UTF-8\r\n\r\n${html}`).toString('base64url');
@@ -285,5 +314,5 @@ const server = http.createServer(async (req, res) => {
     res.writeHead(404); res.end('Not found');
   } catch (e) { console.error(e); json(res, 500, { error: e.message }); }
 });
-if (require.main === module) server.listen(PORT, () => console.log(`Scandinavian Travel Assistant → http://localhost:${PORT} (${genMode()} mode)`));
+if (require.main === module) server.listen(PORT, () => console.log(`Scandi → http://localhost:${PORT} (${genMode()} mode)`));
 module.exports = server;

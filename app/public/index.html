@@ -1,44 +1,86 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Scandinavian Travel Assistant</title><link rel="stylesheet" href="/style.css"></head>
+<title>Scandi — Your Scandinavian Trip Planner</title>
+<meta name="description" content="Scandi plans Scandinavian trips with live flights and hotels, then drafts a client quote for human approval.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/style.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230a2a5e'/%3E%3Ccircle cx='44' cy='18' r='8' fill='%23ffc61a'/%3E%3Cpath d='M4 46 L22 24 L32 38 L42 26 L60 46 Z' fill='%23fff8e7'/%3E%3Cpath d='M4 52 q8-6 16 0 t16 0 t16 0 t8 0' stroke='%23ffc61a' stroke-width='4' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+</head>
 <body>
-<header><div class="logo">🧭</div><div><h1>Scandinavian Travel Assistant</h1><p>AI itinerary & quote studio — draft, approve, send.</p></div><span id="mode" class="badge">…</span></header>
+<header class="hero">
+  <div class="hero-inner">
+    <div class="brand">
+      <div class="logo" aria-hidden="true">
+        <svg viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="#ffc61a"/><circle cx="45" cy="17" r="8" fill="#fff8e7"/><path d="M5 45 L23 23 L33 37 L43 25 L59 45 Z" fill="#0a2a5e"/><path d="M23 23 L28 30 L23 33 L18 30 Z" fill="#fff8e7"/><path d="M5 52 q8-6 16 0 t16 0 t16 0 t6 0" stroke="#0a2a5e" stroke-width="4" fill="none" stroke-linecap="round"/></svg>
+      </div>
+      <div>
+        <h1>Scandi</h1>
+        <p>Your Scandinavian trip planner</p>
+      </div>
+      <span id="mode" class="badge badge-mode">…</span>
+    </div>
+    <p class="hero-line">Tell Scandi where your client wants to go. It checks live flights &amp; hotels, drafts the quote — you approve it, then send.</p>
+    <div class="dest-chips" id="destChips" aria-label="Popular destinations"></div>
+  </div>
+  <svg class="hero-wave" viewBox="0 0 1440 70" preserveAspectRatio="none" aria-hidden="true"><path d="M0 45 Q180 10 360 38 T720 35 T1080 42 T1440 28 V70 H0 Z" fill="#fff6df"/></svg>
+</header>
+
 <main>
-<section class="card">
-<h2>New trip</h2>
-<form id="tripForm">
-<label>Client name<input name="clientName" required placeholder="Jane Smith"></label>
-<label>Client email<input name="clientEmail" type="email" required placeholder="jane@example.com"></label>
-<label>Origin<input name="origin" value="Riga"></label>
-<label>Destination<input name="destination" required placeholder="Copenhagen"></label>
-<label>Start date<input name="startDate" type="date" required></label>
-<label>End date<input name="endDate" type="date" required></label>
-<label>Travellers<input name="travellers" type="number" min="1" value="2"></label>
-<label>Budget €<input name="budget" type="number" min="0" value="1200"></label>
-<label class="wide">Interests<input name="interests" placeholder="food, design, northern lights"></label>
-<label class="wide">Notes<textarea name="notes" rows="2" placeholder="Anything the client asked for…"></textarea></label>
-<button class="primary wide" type="submit">Generate itinerary</button>
-</form>
-<p id="formMsg" class="msg"></p>
-</section>
+  <ol class="steps">
+    <li><span>1</span><div><b>Tell Scandi the trip</b><small>Client, dates, budget, interests</small></div></li>
+    <li><span>2</span><div><b>Live prices checked</b><small>Flights &amp; hotels, day-by-day plan</small></div></li>
+    <li><span>3</span><div><b>You approve &amp; send</b><small>Nothing goes out without you</small></div></li>
+  </ol>
 
-<section class="card" id="quoteCard" hidden>
-<div class="row"><h2>Quote</h2><span id="status" class="badge"></span></div>
-<div id="quoteView"></div>
-<details><summary>Edit quote</summary>
-<label>Summary<textarea id="editSummary" rows="4"></textarea></label>
-<label>Budget lines (label:amount per line)<textarea id="editBudget" rows="5"></textarea></label>
-<button id="saveEdit">Save edits</button>
-</details>
-<div class="actions">
-<button id="approveBtn" class="primary">Approve quote</button>
-<button id="sendBtn" disabled>Send to client</button>
-<a id="printLink" target="_blank">Printable quote ↗</a>
-</div>
-<p id="quoteMsg" class="msg"></p>
-</section>
+  <section class="card form-card">
+    <div class="card-head">
+      <div><h2>New trip</h2><p class="sub">Where are we sending them?</p></div>
+      <span id="destFlag" class="dest-flag" title="Destination"></span>
+    </div>
+    <form id="tripForm">
+      <label>Client name<input name="clientName" required placeholder="Jane Smith" autocomplete="name"></label>
+      <label>Client email<input name="clientEmail" type="email" required placeholder="jane@example.com" autocomplete="email"></label>
+      <label>From<input name="origin" value="Riga"></label>
+      <label>Destination<input name="destination" required placeholder="Copenhagen" list="destinations" id="destinationInput"></label>
+      <datalist id="destinations">
+        <option value="Copenhagen"></option><option value="Stockholm"></option><option value="Oslo"></option>
+        <option value="Bergen"></option><option value="Helsinki"></option><option value="Reykjavik"></option>
+        <option value="Tromsø"></option><option value="Rovaniemi"></option>
+      </datalist>
+      <label>Start date<input name="startDate" type="date" required></label>
+      <label>End date<input name="endDate" type="date" required></label>
+      <label>Travellers<input name="travellers" type="number" min="1" value="2"></label>
+      <label>Budget €<input name="budget" type="number" min="0" value="1200"></label>
+      <label class="wide">Interests<input name="interests" placeholder="food, design, northern lights"></label>
+      <label class="wide">Notes<textarea name="notes" rows="2" placeholder="Anything the client asked for…"></textarea></label>
+      <button class="primary wide generate" type="submit"><span class="btn-label">Ask Scandi to plan it</span></button>
+    </form>
+    <p id="formMsg" class="msg" role="status"></p>
+  </section>
 
-<section class="card"><h2>Saved quotes</h2><div id="list"></div></section>
+  <section class="card quote-card" id="quoteCard" hidden>
+    <div class="row"><h2>Your quote</h2><span id="status" class="badge"></span></div>
+    <div id="quoteView"></div>
+    <details class="edit-box"><summary>Edit quote before sending</summary>
+      <label>Summary<textarea id="editSummary" rows="4"></textarea></label>
+      <label>Budget lines (label:amount per line)<textarea id="editBudget" rows="5"></textarea></label>
+      <button id="saveEdit">Save edits</button>
+    </details>
+    <div class="actions">
+      <button id="approveBtn" class="primary">Approve quote</button>
+      <button id="sendBtn" class="send" disabled>Send to client</button>
+      <a id="printLink" target="_blank" rel="noopener">Printable quote ↗</a>
+    </div>
+    <p id="quoteMsg" class="msg" role="status"></p>
+  </section>
+
+  <section class="card">
+    <div class="card-head"><div><h2>Saved quotes</h2><p class="sub">Drafts, approved and sent — tap one to reopen.</p></div></div>
+    <div id="list"></div>
+  </section>
+
+  <footer>Scandi · fjords, fika &amp; fair prices · Prices checked live where connected, always confirmed before booking.</footer>
 </main>
 <script src="/app.js"></script>
 </body></html>
