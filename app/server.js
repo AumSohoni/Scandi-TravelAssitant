@@ -194,27 +194,27 @@ function quoteEmailHtml(q) {
   const it = q.itinerary;
   const info = cityInfo(q.trip.destination);
   const total = it.budget.reduce((s, b) => s + (+b.amount || 0), 0);
-  const BLUE = '#0a2a5e', YELLOW = '#ffc61a', CREAM = '#fff6df';
-  const rows = it.budget.map(b => `<tr><td style="padding:9px 14px;border-bottom:1px solid #f0e6cb">${esc(b.label)}</td><td style="padding:9px 14px;border-bottom:1px solid #f0e6cb;text-align:right;font-weight:bold">${eur(b.amount)}</td></tr>`).join('');
-  const days = it.days.map((d, i) => `<tr><td style="width:44px;vertical-align:top;padding:8px 0"><span style="display:inline-block;width:34px;height:34px;line-height:34px;text-align:center;border-radius:50%;background:${BLUE};color:${YELLOW};font-weight:bold">${i + 1}</span></td><td style="padding:8px 0"><b style="color:${BLUE}">${esc(d.title)}</b><br><span style="color:#3d4c66">${esc(d.plan)}</span></td></tr>`).join('');
-  const option = (title, detail, price) => `<td style="width:50%;vertical-align:top;padding:0 6px"><div style="border:2px solid ${YELLOW};border-radius:14px;padding:16px;background:#fff"><b style="color:${BLUE};font-size:16px">${esc(title)}</b><p style="color:#5b6b84;margin:6px 0">${esc(detail)}</p><div style="font-size:20px;font-weight:bold;color:${BLUE}">${eur(price)}</div></div></td>`;
+  const BLUE = '#1C2822', YELLOW = '#DDF59A', CREAM = '#F7F8F4';
+  const rows = it.budget.map(b => `<tr><td style="padding:9px 14px;border-bottom:1px solid #E3E8DE">${esc(b.label)}</td><td style="padding:9px 14px;border-bottom:1px solid #E3E8DE;text-align:right;font-weight:bold">${eur(b.amount)}</td></tr>`).join('');
+  const days = it.days.map((d, i) => `<tr><td style="width:44px;vertical-align:top;padding:8px 0"><span style="display:inline-block;width:34px;height:34px;line-height:34px;text-align:center;border-radius:50%;background:${YELLOW};color:${BLUE};font-weight:bold">${i + 1}</span></td><td style="padding:8px 0"><b style="color:${BLUE}">${esc(d.title)}</b><br><span style="color:#4a5a50">${esc(d.plan)}</span></td></tr>`).join('');
+  const option = (title, detail, price) => `<td style="width:50%;vertical-align:top;padding:0 6px"><div style="border:1px solid #E3E8DE;border-radius:24px;box-shadow:0 8px 24px rgba(28,40,34,.06);padding:16px;background:#fff"><b style="color:${BLUE};font-size:16px">${esc(title)}</b><p style="color:#7A857C;margin:6px 0">${esc(detail)}</p><div style="font-size:20px;font-weight:bold;color:${BLUE}">${eur(price)}</div></div></td>`;
   const flights = it.flights.map(f => option(f.route, f.detail, f.price)).join('');
   const hotels = it.hotels.map(h => option(h.name, h.detail, h.price)).join('');
-  const tips = (it.tips || []).map(t => `<span style="display:inline-block;background:#dbe9fb;color:${BLUE};border-radius:99px;padding:6px 12px;margin:0 6px 8px 0;font-size:13px;font-weight:bold">${esc(t)}</span>`).join('');
+  const tips = (it.tips || []).map(t => `<span style="display:inline-block;background:#F3DFA7;color:${BLUE};border-radius:99px;padding:6px 12px;margin:0 6px 8px 0;font-size:13px;font-weight:bold">${esc(t)}</span>`).join('');
   return `<!doctype html><html><head><meta charset="utf-8"><title>Scandi quote — ${esc(q.trip.destination)}</title></head>
-  <body style="font-family:Arial,Helvetica,sans-serif;color:#14213d;background:${CREAM};margin:0;padding:24px 12px">
-  <div style="max-width:680px;margin:auto;background:#fffdf6;border:2px solid #eadfc2;border-radius:20px;overflow:hidden">
+  <body style="font-family:Inter,Arial,Helvetica,sans-serif;color:#1C2822;background:${CREAM};margin:0;padding:24px 12px">
+  <div style="max-width:680px;margin:auto;background:#ffffff;border:2px solid #E3E8DE;border-radius:28px;overflow:hidden">
     <div style="background:${BLUE};color:#fff;padding:26px 28px;border-bottom:6px solid ${YELLOW}">
       <div style="font-size:30px;font-weight:bold;letter-spacing:.5px">Scandi</div>
-      <div style="color:#ffe08a;font-weight:bold">Your Scandinavian trip planner</div>
+      <div style="color:#DDF59A;font-weight:bold">Your Scandinavian trip planner</div>
       <table style="margin-top:18px"><tr><td style="vertical-align:middle;padding-right:12px">${FLAG_SVG[info.country] || FLAG_SVG.Sweden}</td>
-      <td><div style="color:#ffe08a;font-weight:bold">${esc(info.country)}</div>
+      <td><div style="color:#DDF59A;font-weight:bold">${esc(info.country)}</div>
       <div style="font-size:28px;font-weight:bold">Your trip to ${esc(q.trip.destination)}</div></td></tr></table>
     </div>
     <div style="padding:24px 28px">
       <p>Hi ${esc(q.trip.clientName)},</p><p style="font-size:16px;line-height:1.6">${esc(it.summary)}</p>
-      <p><span style="background:${CREAM};border:1.5px solid #eadfc2;border-radius:99px;padding:6px 13px;font-weight:bold;color:${BLUE}">${esc(q.trip.startDate)} → ${esc(q.trip.endDate)}</span>
-      <span style="background:${CREAM};border:1.5px solid #eadfc2;border-radius:99px;padding:6px 13px;font-weight:bold;color:${BLUE}">${esc(q.trip.travellers)} travellers</span></p>
+      <p><span style="background:${CREAM};border:1px solid #E3E8DE;border-radius:999px;padding:6px 13px;font-weight:bold;color:${BLUE}">${esc(q.trip.startDate)} → ${esc(q.trip.endDate)}</span>
+      <span style="background:${CREAM};border:1px solid #E3E8DE;border-radius:999px;padding:6px 13px;font-weight:bold;color:${BLUE}">${esc(q.trip.travellers)} travellers</span></p>
       <h3 style="color:${BLUE};text-transform:uppercase;letter-spacing:.1em;font-size:14px">Flights</h3>
       <table style="width:100%;border-collapse:separate;border-spacing:0"><tr>${flights}</tr></table>
       <h3 style="color:${BLUE};text-transform:uppercase;letter-spacing:.1em;font-size:14px">Hotel options</h3>
@@ -222,10 +222,10 @@ function quoteEmailHtml(q) {
       <h3 style="color:${BLUE};text-transform:uppercase;letter-spacing:.1em;font-size:14px">Day by day</h3>
       <table style="width:100%;border-collapse:collapse">${days}</table>
       <h3 style="color:${BLUE};text-transform:uppercase;letter-spacing:.1em;font-size:14px">Quote</h3>
-      <table style="width:100%;border-collapse:collapse;border:1.5px solid #eadfc2;border-radius:14px">${rows}
+      <table style="width:100%;border-collapse:collapse;border:1.5px solid #E3E8DE;border-radius:14px">${rows}
       <tr style="background:${BLUE};color:#fff;font-size:18px"><td style="padding:12px 14px;font-weight:bold">Total</td><td style="padding:12px 14px;text-align:right;font-weight:bold;color:${YELLOW}">${eur(total)}</td></tr></table>
       ${tips ? `<h3 style="color:${BLUE};text-transform:uppercase;letter-spacing:.1em;font-size:14px">Good to know</h3><p>${tips}</p>` : ''}
-      <p style="color:#5b6b84;font-size:13px">Prices subject to availability at booking. Reply to this email and we'll lock it in.</p>
+      <p style="color:#7A857C;font-size:13px">Prices subject to availability at booking. Reply to this email and we'll lock it in.</p>
       <p>— Scandi, your Scandinavian trip planner</p>
     </div>
   </div></body></html>`;

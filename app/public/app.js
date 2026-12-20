@@ -5,21 +5,21 @@ let current = null;
 
 /* ---------- destinations, flags & scenic art ---------- */
 const DESTINATIONS = [
-  { city: 'Copenhagen', country: 'Denmark', code: 'DK', sky: ['#7ec8e3', '#dff3fb'], sun: '#ffc61a', hills: '#0b3c8c', houses: ['#e4572e', '#f2a03d', '#c0392b', '#e8b04b', '#d96c47'] },
-  { city: 'Stockholm', country: 'Sweden', code: 'SE', sky: ['#8ec9ee', '#e8f5fd'], sun: '#ffd23f', hills: '#0a2a5e', houses: ['#d98e4a', '#b8542f', '#e6c15c', '#a63d2a', '#cf7a45'] },
-  { city: 'Oslo', country: 'Norway', code: 'NO', sky: ['#6fb3dd', '#e2f1fa'], sun: '#ffc61a', hills: '#123f6e', houses: ['#e8e3d5', '#c8553d', '#e9b44c', '#8aa8c8', '#d96c47'] },
-  { city: 'Bergen', country: 'Norway', code: 'NO', sky: ['#5f9fd0', '#dceef8'], sun: '#ffd23f', hills: '#0d4d5c', houses: ['#c0392b', '#e67e22', '#ecf0f1', '#d4a017', '#a93226'] },
-  { city: 'Helsinki', country: 'Finland', code: 'FI', sky: ['#93c6e8', '#eef7fd'], sun: '#ffc61a', hills: '#155a8a', houses: ['#e8e3d5', '#d9c9a3', '#b8c9d9', '#e6d7b8', '#cbb98a'] },
-  { city: 'Reykjavik', country: 'Iceland', code: 'IS', sky: ['#3d5a99', '#b8d4ea'], sun: '#ffe08a', hills: '#1c2f52', houses: ['#c0392b', '#e67e22', '#f1c40f', '#2e86ab', '#e8e3d5'], aurora: true },
-  { city: 'Tromsø', country: 'Norway', code: 'NO', sky: ['#14264d', '#3d5a99'], sun: '#fff3c4', hills: '#0a2a5e', houses: ['#e8e3d5', '#c8553d', '#e9b44c', '#8aa8c8', '#d96c47'], aurora: true, snow: true },
-  { city: 'Rovaniemi', country: 'Finland', code: 'FI', sky: ['#274b7a', '#a8c8e4'], sun: '#ffe08a', hills: '#123a63', houses: ['#a93226', '#e8e3d5', '#7a4a2b', '#c8553d', '#e9b44c'], aurora: true, snow: true },
+  { city: 'Copenhagen', country: 'Denmark', code: 'DK', sky: ['#668C75', '#DDF59A'], sun: '#F3DFA7', hills: '#1C2822', houses: ['#c96f4a', '#e0a458', '#a85438', '#d9b96a', '#b87355'] },
+  { city: 'Stockholm', country: 'Sweden', code: 'SE', sky: ['#668C75', '#CFE3C4'], sun: '#DDF59A', hills: '#1C2822', houses: ['#d98e4a', '#b8542f', '#e6c15c', '#a63d2a', '#cf7a45'] },
+  { city: 'Oslo', country: 'Norway', code: 'NO', sky: ['#668C75', '#CFE3C4'], sun: '#DDF59A', hills: '#1C2822', houses: ['#e8e3d5', '#c8553d', '#e9b44c', '#8aa8c8', '#d96c47'] },
+  { city: 'Bergen', country: 'Norway', code: 'NO', sky: ['#668C75', '#CFE3C4'], sun: '#DDF59A', hills: '#1C2822', houses: ['#c0392b', '#e67e22', '#ecf0f1', '#d4a017', '#a93226'] },
+  { city: 'Helsinki', country: 'Finland', code: 'FI', sky: ['#668C75', '#CFE3C4'], sun: '#DDF59A', hills: '#1C2822', houses: ['#e8e3d5', '#d9c9a3', '#b8c9d9', '#e6d7b8', '#cbb98a'] },
+  { city: 'Reykjavik', country: 'Iceland', code: 'IS', sky: ['#668C75', '#CFE3C4'], sun: '#DDF59A', hills: '#1C2822', houses: ['#c0392b', '#e67e22', '#f1c40f', '#2e86ab', '#e8e3d5'], aurora: true },
+  { city: 'Tromsø', country: 'Norway', code: 'NO', sky: ['#668C75', '#CFE3C4'], sun: '#DDF59A', hills: '#1C2822', houses: ['#e8e3d5', '#c8553d', '#e9b44c', '#8aa8c8', '#d96c47'], aurora: true, snow: true },
+  { city: 'Rovaniemi', country: 'Finland', code: 'FI', sky: ['#668C75', '#CFE3C4'], sun: '#DDF59A', hills: '#1C2822', houses: ['#a93226', '#e8e3d5', '#7a4a2b', '#c8553d', '#e9b44c'], aurora: true, snow: true },
 ];
 const ORIGIN_FLAGS = { riga: 'LV', latvia: 'LV', tallinn: 'EE', estonia: 'EE' };
 function destInfo(dest) {
   const d = String(dest || '').toLowerCase();
   return DESTINATIONS.find(x => d.includes(x.city.toLowerCase().replace('ø', 'o')) || d.includes(x.city.toLowerCase()))
     || DESTINATIONS.find(x => d.includes(x.country.toLowerCase()))
-    || { city: dest || 'Scandinavia', country: 'Scandinavia', code: 'SE', sky: ['#7ec8e3', '#dff3fb'], sun: '#ffc61a', hills: '#0b3c8c', houses: ['#e4572e', '#f2a03d', '#c0392b', '#e8b04b', '#d96c47'] };
+    || { city: dest || 'Scandinavia', country: 'Scandinavia', code: 'SE', sky: ['#668C75', '#DDF59A'], sun: '#F3DFA7', hills: '#1C2822', houses: ['#c96f4a', '#e0a458', '#a85438', '#d9b96a', '#b87355'] };
 }
 function flagSVG(code) {
   const cross = (bg, v, h, w = 9) => `<rect width="60" height="44" fill="${bg}"/><rect x="17" width="${w}" height="44" fill="${v}"/><rect y="${22 - w / 2}" width="60" height="${w}" fill="${h}"/>`;
@@ -39,11 +39,11 @@ function sceneSVG(info) {
   const id = 'sky' + (++sceneSeq);
   const houses = info.houses.map((c, i) => {
     const x = 70 + i * 150, h = 52 + (i % 3) * 16;
-    return `<g><rect x="${x}" y="${196 - h}" width="86" height="${h}" fill="${c}"/><path d="M${x - 6} ${196 - h} L${x + 43} ${168 - h} L${x + 92} ${196 - h} Z" fill="#0a2a5e"/>
-      <rect x="${x + 14}" y="${182 - h}" width="13" height="16" fill="#ffe08a"/><rect x="${x + 38}" y="${182 - h}" width="13" height="16" fill="#fff6df"/><rect x="${x + 60}" y="${182 - h}" width="13" height="16" fill="#ffe08a"/></g>`;
+    return `<g><rect x="${x}" y="${196 - h}" width="86" height="${h}" fill="${c}"/><path d="M${x - 6} ${196 - h} L${x + 43} ${168 - h} L${x + 92} ${196 - h} Z" fill="#1C2822"/>
+      <rect x="${x + 14}" y="${182 - h}" width="13" height="16" fill="#DDF59A"/><rect x="${x + 38}" y="${182 - h}" width="13" height="16" fill="#F7F8F4"/><rect x="${x + 60}" y="${182 - h}" width="13" height="16" fill="#DDF59A"/></g>`;
   }).join('');
-  const aurora = info.aurora ? `<path d="M-20 70 Q220 10 460 55 T900 35" stroke="#5ee8a6" stroke-width="17" fill="none" opacity=".5" stroke-linecap="round"/>
-    <path d="M-20 92 Q260 35 520 78 T900 58" stroke="#7ec8e3" stroke-width="11" fill="none" opacity=".45" stroke-linecap="round"/>` : '';
+  const aurora = info.aurora ? `<path d="M-20 70 Q220 10 460 55 T900 35" stroke="#DDF59A" stroke-width="17" fill="none" opacity=".5" stroke-linecap="round"/>
+    <path d="M-20 92 Q260 35 520 78 T900 58" stroke="#CFE3C4" stroke-width="11" fill="none" opacity=".45" stroke-linecap="round"/>` : '';
   const snow = info.snow ? `<path d="M0 150 L150 82 L265 150 L390 72 L520 150 L660 88 L800 150 V230 H0 Z" fill="#eaf3fb"/>
     <path d="M390 72 L425 96 L390 106 L356 94 Z" fill="#fff"/>` : '';
   return `<svg class="scene" viewBox="0 0 800 230" preserveAspectRatio="xMidYMid slice" role="img" aria-label="${esc(info.city)}, ${esc(info.country)} illustration">
@@ -52,9 +52,9 @@ function sceneSVG(info) {
     <circle cx="688" cy="52" r="30" fill="${info.sun}"/><circle cx="688" cy="52" r="44" fill="${info.sun}" opacity=".25"/>
     <path d="M0 158 L140 84 L255 158 L380 66 L515 158 L645 92 L800 158 V230 H0 Z" fill="${info.hills}" opacity=".82"/>${snow}
     ${houses}
-    <rect y="196" width="800" height="34" fill="#0b3c8c"/>
-    <path d="M0 208 q40-10 80 0 t80 0 t80 0 t80 0 t80 0 t80 0 t80 0 t80 0 t80 0 t80 0" stroke="#ffc61a" stroke-width="4" fill="none" opacity=".85"/>
-    <path d="M0 221 q40-9 80 0 t80 0 t80 0 t80 0 t80 0 t80 0 t80 0 t80 0 t80 0 t80 0" stroke="#7ec8e3" stroke-width="3" fill="none" opacity=".7"/>
+    <rect y="196" width="800" height="34" fill="#2E4A3C"/>
+    <path d="M0 208 q40-10 80 0 t80 0 t80 0 t80 0 t80 0 t80 0 t80 0 t80 0 t80 0 t80 0" stroke="#DDF59A" stroke-width="4" fill="none" opacity=".85"/>
+    <path d="M0 221 q40-9 80 0 t80 0 t80 0 t80 0 t80 0 t80 0 t80 0 t80 0 t80 0 t80 0" stroke="#CFE3C4" stroke-width="3" fill="none" opacity=".7"/>
   </svg>`;
 }
 const ICONS = {
@@ -85,14 +85,15 @@ function renderQuote(q) {
     <div class="quote-hero">${sceneSVG(info)}
       <div class="quote-hero-text">
         <div class="where">${flagSVG(info.code)} ${esc(info.country)}</div>
-        <h3>${esc(q.trip.destination)} for ${esc(q.trip.clientName)}</h3>
+        <h3>${esc(q.trip.destination)} for <em>${esc(q.trip.clientName)}</em></h3>
       </div>
     </div>
+    <div class="sheet">
     <div class="meta">
-      <span>${esc(q.trip.origin || 'Riga')} → ${esc(q.trip.destination)}</span>
-      <span>${esc(q.trip.startDate)} → ${esc(q.trip.endDate)}</span>
-      <span>${esc(q.trip.travellers)} travellers</span>
-      <span>Budget ${eur(q.trip.budget)}</span>
+      <span><small>Route</small>${esc(q.trip.origin || 'Riga')} → ${esc(q.trip.destination)}</span>
+      <span><small>Dates</small>${esc(q.trip.startDate)} → ${esc(q.trip.endDate)}</span>
+      <span><small>Travellers</small>${esc(q.trip.travellers)}</span>
+      <span><small>Budget</small>${eur(q.trip.budget)}</span>
     </div>
     <p class="summary">${esc(it.summary)}</p>
     <div class="qsec"><h4>${ICONS.plane} Flights</h4>
@@ -112,12 +113,14 @@ function renderQuote(q) {
       <table class="budget-table">${it.budget.map(b => `<tr><td>${esc(b.label)}</td><td>${eur(b.amount)}</td></tr>`).join('')}
       <tr class="total"><td>Total</td><td>${eur(q.total)}</td></tr></table>
       ${under != null ? `<p class="budget-note">${under >= 0 ? eur(under) + ' under the client budget. Nice.' : eur(-under) + ' over the client budget — trim before sending.'}</p>` : ''}</div>
-    ${(it.tips || []).length ? `<div class="qsec"><h4>${ICONS.bulb} Good to know</h4><div class="tips">${it.tips.map(t => `<span>${esc(t)}</span>`).join('')}</div></div>` : ''}`;
+    ${(it.tips || []).length ? `<div class="qsec"><h4>${ICONS.bulb} Good to know</h4><div class="tips">${it.tips.map(t => `<span>${esc(t)}</span>`).join('')}</div></div>` : ''}
+    </div>`;
   $('#editSummary').value = it.summary;
   $('#editBudget').value = it.budget.map(b => `${b.label}:${b.amount}`).join('\n');
   $('#approveBtn').disabled = q.status !== 'draft';
   $('#sendBtn').disabled = q.status !== 'approved';
   $('#printLink').href = '/quote/' + q.id;
+  $('#stickyPrice').innerHTML = '<small>Total</small>' + eur(q.total);
   $('#quoteCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 async function loadList() {
