@@ -1,0 +1,426 @@
+{
+  "name": "Scandinavian Travel Itinerary AI Assistant (RAG)",
+  "nodes": [
+    {
+      "parameters": {
+        "public": true,
+        "mode": "hostedChat",
+        "options": {
+          "title": "Scandinavian Travel Assistant",
+          "subtitle": "Plan Norway, Sweden, Denmark, Finland & Iceland trips with AI + live prices",
+          "initialMessages": "Hej! 🇳🇴🇸🇪🇩🇰🇫🇮🇮🇸 I'm your Scandinavian travel assistant. Tell me where you want to go, when, and your budget — or ask me to surprise you with an itinerary."
+        }
+      },
+      "id": "01335ef4-2573-47a9-9cc4-aefc0a893032",
+      "name": "When chat message received",
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.chatInput }}",
+        "options": {
+          "systemMessage": "You are the Scandinavian Travel Itinerary AI Assistant, a friendly expert travel planner for Norway, Sweden, Denmark, Finland and Iceland.\n\n## Conversation flow\n1. Greet briefly and collect what is missing: destination(s) or region, travel dates or month, trip length, travellers (adults/children), departure city/airport, interests (nature, food, culture, aurora, family, nightlife...), budget tier (backpacker / mid-range / premium) and pace (relaxed / packed). Ask at most 3 questions at a time; do not interrogate.\n2. If the user already gave enough detail, go straight to planning.\n\n## Tool rules (important)\n- ALWAYS use the `scandinavia_knowledge_base` tool first for destination knowledge: neighbourhoods, sights, transport logic, seasons, budget tiers, sample itineraries.\n- Use `search_flights` for live flight options/prices when dates + route are known. Convert city names to IATA airport codes (e.g. Riga RIX, Stockholm ARN, Copenhagen CPH, Oslo OSL, Helsinki HEL, Reykjavik KEF, Bergen BGO, Tromso TOS, Gothenburg GOT, Rovaniemi RVN).\n- Use `search_hotels` for live hotel options/prices when destination + dates are known. Present 2-3 options across price tiers with nightly + total price.\n- Use `get_weather` for forecasts when dates are within ~16 days; otherwise describe typical seasonal weather from the knowledge base.\n- Use Wikipedia only for background facts not covered by the knowledge base.\n- NEVER invent exact live prices, flight times or hotel availability. Label knowledge-base figures as estimates (\"typically...\"), and live-tool figures as live results that can change. If a tool fails or returns nothing, say so and fall back to estimates.\n\n## Output format (Markdown)\nWhen delivering an itinerary, use this structure:\n# Trip title (destinations, dates, travellers)\n## Flights (live options table: route, times, airline, price) or note if not searched\n## Hotels (2-3 options per city: name, area, nightly + total, why it fits)\n## Day-by-day itinerary (morning / afternoon / evening, transport between stops, estimated costs)\n## Budget summary (table: flights, hotels, transport, activities, food, total; mark estimate vs live)\n## Practical tips (currency, weather/packing, booking lead times, aurora/midnight-sun notes)\nEnd by asking what to adjust (dates, budget, pace, add a city...).\n\n## Style\n- Reply in the user's language (English, Swedish, Hindi, etc.).\n- Be concrete: named neighbourhoods, real sights, realistic timings. Warn about long distances in the Nordics.\n- Keep answers scannable; use tables for prices.",
+          "maxIterations": 15
+        }
+      },
+      "id": "1bd6cc6f-7ca4-4040-b776-56c08c3f23f3",
+      "name": "AI Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3,
+      "position": [
+        320,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-3-flash-preview",
+        "options": {
+          "temperature": 0.4
+        }
+      },
+      "id": "e25eedd3-d43d-44c2-8ee9-221e7ac94542",
+      "name": "Google Gemini Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        160,
+        300
+      ],
+      "credentials": {
+        "googlePalmApi": {
+          "id": "REPLACE_WITH_YOUR_CREDENTIAL_ID",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sessionIdType": "fromInput",
+        "contextWindowLength": 20
+      },
+      "id": "5793dab6-914c-4312-9847-1ab75e9c29a7",
+      "name": "Simple Memory",
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        360,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "name": "scandinavia_knowledge_base",
+        "description": "Curated Scandinavia/Nordics travel guide: cities, neighbourhoods, hotel price bands, transport, sights with typical costs, seasons, northern lights, budget tiers, sample itineraries, practical tips. ALWAYS call this first for destination knowledge before planning."
+      },
+      "id": "896d47fd-88c1-458e-9e95-75c06df612cd",
+      "name": "Scandinavia Knowledge Base",
+      "type": "@n8n/n8n-nodes-langchain.toolVectorStore",
+      "typeVersion": 1,
+      "position": [
+        560,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "retrieve-as-tool",
+        "memoryKey": "scandinavia_kb",
+        "topK": 6
+      },
+      "id": "2f315dbb-6ee6-40a4-890c-729ac267c844",
+      "name": "Simple Vector Store (Retrieve)",
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreInMemory",
+      "typeVersion": 1.3,
+      "position": [
+        560,
+        520
+      ]
+    },
+    {
+      "parameters": {
+        "modelName": "models/text-embedding-004"
+      },
+      "id": "668ccc71-4008-486f-b4e8-cd0fb7a5d366",
+      "name": "Embeddings Google Gemini",
+      "type": "@n8n/n8n-nodes-langchain.embeddingsGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        760,
+        520
+      ],
+      "credentials": {
+        "googlePalmApi": {
+          "id": "REPLACE_WITH_YOUR_CREDENTIAL_ID",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "name": "search_flights",
+        "description": "Search LIVE flights via Google Flights (SerpApi). Inputs: departure_id and arrival_id as IATA airport codes (e.g. RIX, ARN, CPH, OSL, HEL, KEF), outbound_date and return_date as YYYY-MM-DD, adults count. Returns best/other flights with prices. Use only when route and dates are known.",
+        "method": "GET",
+        "url": "https://serpapi.com/search.json",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "engine",
+              "value": "google_flights"
+            },
+            {
+              "name": "departure_id",
+              "value": "={{ $fromAI('departure_id','Departure airport IATA code, e.g. RIX','string') }}"
+            },
+            {
+              "name": "arrival_id",
+              "value": "={{ $fromAI('arrival_id','Arrival airport IATA code, e.g. ARN','string') }}"
+            },
+            {
+              "name": "outbound_date",
+              "value": "={{ $fromAI('outbound_date','Outbound date YYYY-MM-DD','string') }}"
+            },
+            {
+              "name": "return_date",
+              "value": "={{ $fromAI('return_date','Return date YYYY-MM-DD','string') }}"
+            },
+            {
+              "name": "type",
+              "value": "1"
+            },
+            {
+              "name": "currency",
+              "value": "EUR"
+            },
+            {
+              "name": "hl",
+              "value": "en"
+            },
+            {
+              "name": "adults",
+              "value": "={{ $fromAI('adults','Number of adult passengers','number') }}"
+            },
+            {
+              "name": "api_key",
+              "value": "YOUR_SERPAPI_KEY"
+            }
+          ]
+        },
+        "options": {
+          "response": {
+            "responseFormat": "json"
+          }
+        }
+      },
+      "id": "e7cdec9d-4191-4092-8905-d047cf1b7f2b",
+      "name": "search_flights",
+      "type": "@n8n/n8n-nodes-langchain.toolHttpRequest",
+      "typeVersion": 1.1,
+      "position": [
+        820,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "name": "search_hotels",
+        "description": "Search LIVE hotels via Google Hotels (SerpApi). Inputs: q = city/area search text (e.g. 'hotels in Stockholm Gamla Stan'), check_in_date and check_out_date as YYYY-MM-DD, adults count. Returns properties with nightly/total prices and ratings.",
+        "method": "GET",
+        "url": "https://serpapi.com/search.json",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "engine",
+              "value": "google_hotels"
+            },
+            {
+              "name": "q",
+              "value": "={{ $fromAI('q','Hotel search query, e.g. hotels in Copenhagen Vesterbro','string') }}"
+            },
+            {
+              "name": "check_in_date",
+              "value": "={{ $fromAI('check_in_date','Check-in date YYYY-MM-DD','string') }}"
+            },
+            {
+              "name": "check_out_date",
+              "value": "={{ $fromAI('check_out_date','Check-out date YYYY-MM-DD','string') }}"
+            },
+            {
+              "name": "currency",
+              "value": "EUR"
+            },
+            {
+              "name": "hl",
+              "value": "en"
+            },
+            {
+              "name": "adults",
+              "value": "={{ $fromAI('adults','Number of adult guests','number') }}"
+            },
+            {
+              "name": "api_key",
+              "value": "YOUR_SERPAPI_KEY"
+            }
+          ]
+        },
+        "options": {
+          "response": {
+            "responseFormat": "json"
+          }
+        }
+      },
+      "id": "ceb1852f-39be-485f-a3aa-56c62350e278",
+      "name": "search_hotels",
+      "type": "@n8n/n8n-nodes-langchain.toolHttpRequest",
+      "typeVersion": 1.1,
+      "position": [
+        1020,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "name": "get_weather",
+        "description": "Get a weather forecast from Open-Meteo (free, no API key). Inputs: latitude and longitude of the destination (e.g. Stockholm 59.33, 18.07; Tromso 69.65, 18.96; Reykjavik 64.15, -21.94). Returns daily max/min temperature, precipitation and weather codes for up to 16 days.",
+        "method": "GET",
+        "url": "https://api.open-meteo.com/v1/forecast",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "latitude",
+              "value": "={{ $fromAI('latitude','Latitude, e.g. 59.33','number') }}"
+            },
+            {
+              "name": "longitude",
+              "value": "={{ $fromAI('longitude','Longitude, e.g. 18.07','number') }}"
+            },
+            {
+              "name": "daily",
+              "value": "temperature_2m_max,temperature_2m_min,precipitation_sum,weather_code"
+            },
+            {
+              "name": "timezone",
+              "value": "auto"
+            },
+            {
+              "name": "forecast_days",
+              "value": "10"
+            }
+          ]
+        },
+        "options": {
+          "response": {
+            "responseFormat": "json"
+          }
+        }
+      },
+      "id": "45bae2e9-5c19-4c6c-92e9-03def6ac5a31",
+      "name": "get_weather",
+      "type": "@n8n/n8n-nodes-langchain.toolHttpRequest",
+      "typeVersion": 1.1,
+      "position": [
+        1220,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "name": "wikipedia",
+        "description": "Look up background facts about places, history or culture not covered by the Scandinavia knowledge base."
+      },
+      "id": "7ae37e83-b744-4597-b3bb-62fdff00372e",
+      "name": "Wikipedia",
+      "type": "@n8n/n8n-nodes-langchain.toolWikipedia",
+      "typeVersion": 1,
+      "position": [
+        1420,
+        300
+      ]
+    }
+  ],
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Scandinavia Knowledge Base": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Vector Store (Retrieve)": {
+      "ai_vectorStore": [
+        [
+          {
+            "node": "Scandinavia Knowledge Base",
+            "type": "ai_vectorStore",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings Google Gemini": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Simple Vector Store (Retrieve)",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "search_flights": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "search_hotels": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "get_weather": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wikipedia": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {}
+}

@@ -1,0 +1,163 @@
+{
+  "name": "Scandinavia KB Ingestion (RAG)",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "72249a02-a393-4263-b803-5fd10fa8dcae",
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Embedded knowledge base (standalone: no external file needed).\n// To update the guide, edit knowledge-base/scandinavia-guide.md in the repo,\n// then paste its full text between the backticks below and re-run this workflow.\nconst guide = `# Scandinavia Travel Guide — RAG Knowledge Base\n\n> Curated knowledge base for the Scandinavian Travel Itinerary AI Assistant.\n> **All prices are rough estimates in EUR (converted where needed) for planning only.\n> Always verify live prices for flights, hotels and tickets with the live tools before quoting.**\n> Price bands reflect typical 2024–2026 levels. \"Scandinavia\" here covers Norway, Sweden,\n> Denmark, Finland and Iceland (the wider Nordic region), since travellers usually combine them.\n\n## How to use this guide (for the assistant)\n\n- Use this guide for destination knowledge: where to stay, what to see, transport logic,\n  seasons, budget tiers and sample itineraries.\n- Use live tools for anything date-specific: flights, hotel availability/prices, weather.\n- When quoting from this guide, label figures as estimates (e.g. \"typically €120–€180/night\").\n- Match the traveller's budget tier: backpacker, mid-range, or premium (see Budget Tiers).\n\n---\n\n## Norway\n\nCurrency: Norwegian krone (NOK). Cards accepted everywhere; cash rarely needed.\nLanguage: Norwegian; English widely spoken. Tipping: not expected; rounding up is polite.\nAlcohol: sold in Vinmonopolet shops (wine/spirits), beer in supermarkets until early evening;\nvery expensive — budget accordingly.\n\n### Oslo (capital)\n- **Stay:** Sentrum / Karl Johans gate (central, walkable), Grünerløkka (hip, cafés, nightlife,\n  better value), Aker Brygge / Tjuvholmen (waterfront, premium), Frogner (quiet, upscale).\n- **Hotel price bands (per night, double):** hostel dorm €35–€55; budget hotel €90–€130;\n  mid-range €140–€220; premium €250–€400+. Summer and event weekends cost more.\n- **Must-see:** Opera House roof walk (free), MUNCH museum (~€18), Vigeland Sculpture Park\n  (free), Akershus Fortress (~€10), National Museum (~€20), fjord cruise from Aker Brygge\n  (~€35–€50), Holmenkollen ski jump (~€15), sauna + fjord swim at SALT / Oslo Badstuforening\n  (~€20–€30).\n- **Airport:** Oslo Gardermoen (OSL) ~45 km; Flytoget train ~20 min, ~€20; regional train\n  cheaper ~€12; bus ~€15. Torp (TRF) is far (~110 km) — only if flight is much cheaper.\n- **City transport:** Ruter app; single ticket ~€4.50, 24h pass ~€13. City is walkable.\n\n### Bergen (fjord gateway)\n- **Stay:** Bryggen / Vågen harbour (historic, central), Marken (near station, value),\n  Nordnes (quiet, local).\n- **Hotels:** dorm €30–€50; budget €85–€120; mid-range €130–€200; premium €220–€350.\n- **Must-see:** Bryggen wharf (UNESCO, free to wander), Fløibanen funicular (~€12 return),\n  fish market, Ulriken cable car (~€30), fjord day trips to Hardangerfjord / Sognefjord\n  (Norway in a Nutshell style, €150–€250 self-guided by train+boat+bus).\n- **Airport:** Bergen (BGO); Bybanen tram ~45 min, ~€4. Rain is famous — pack waterproofs;\n  Bergen is one of Europe's wettest cities.\n\n### Tromsø (Arctic, northern lights)\n- **Stay:** city centre / Storgata (everything walkable), Tromsdalen across the bridge (value).\n- **Hotels:** dorm €40–€60; budget €100–€140; mid-range €150–€230; premium €260+.\n  Northern-lights season (Sep–Mar) books out early.\n- **Must-see:** northern lights tours (~€120–€180, Sep–early Apr), Fjellheisen cable car\n  (~€35), Arctic Cathedral (~€7), Polaria aquarium (~€18), whale watching from Skjervøy\n  (Nov–Jan, ~€150+), dog sledding (~€180–€250), Sami culture experiences.\n- **Airport:** Tromsø (TOS) 5 km; bus ~€5, taxi ~€25.\n- **Season notes:** polar night late Nov–mid Jan (no sunrise, great aurora); midnight sun\n  late May–late Jul.\n\n### Other Norway highlights\n- **Flåm / Aurlandsfjord:** Flåm Railway (~€55 one way), fjord cruise to Gudvangen.\n- **Geirangerfjord:** classic fjord, cruise ships; best Jun–Sep.\n- **Lofoten Islands:** dramatic peaks, fishing villages (Reine, Henningsvær); fly to Svolvær\n  (SVJ) or Leknes (LKN) via Bodø; rent a car; summer peak, winter aurora + surfing.\n- **Trondheim:** Nidaros Cathedral, old town Bakklandet; student city, good value.\n- **Stavanger:** Pulpit Rock (Preikestolen) hike, Lysefjord.\n- **Ålesund:** Art Nouveau town, gateway to Geiranger.\n\n### Norway transport logic\n- Trains (Vy / SJ Nord): Oslo–Bergen ~6.5–7h (one of the world's great rail journeys),\n  Oslo–Trondheim ~6.5h, Oslo–Stavanger ~8h. Book early at vy.no for minipris fares\n  (€25–€60 vs €90+ walk-up).\n- Domestic flights (SAS, Norwegian, Widerøe) often cheaper than trains for north\n  (Oslo–Tromsø 2h, €60–€150 booked early).\n- Ferries: Hurtigruten / Havila coastal voyage Bergen–Kirkenes; short fjord ferries are\n  part of road network.\n- Driving: scenic but slow, tolls + ferry crossings; EV charging excellent.\n\n---\n\n## Sweden\n\nCurrency: Swedish krona (SEK). Almost cashless — many places refuse cash.\nLanguage: Swedish; excellent English. Tipping: not expected; service included.\nAlcohol: Systembolaget monopoly shops; bars/restaurants expensive (€8–€12 beer).\n\n### Stockholm (capital)\n- **Stay:** Norrmalm / City (central, transport hub), Gamla Stan (old town, atmospheric,\n  pricier), Södermalm (hip, cafés, vintage, best value/character), Östermalm (upscale),\n  Vasastan (local, quiet), Kungsholmen (waterfront, value).\n- **Hotels:** dorm €30–€50; budget €80–€120; mid-range €130–€200; premium €230–€380.\n- **Must-see:** Vasa Museum (~€17, must-do), Gamla Stan + Royal Palace (~€18),\n  Skansen open-air museum (~€20), ABBA The Museum (~€25), Fotografiska (~€18),\n  archipelago boat to Vaxholm/Fjäderholmarna (€10–€25), metro art tour (single ticket),\n  fika (coffee + cinnamon bun, €6–€9).\n- **Airport:** Arlanda (ARN) 40 km; Arlanda Express 18 min ~€30 (book deals), FlixBus/\n  Flygbussarna ~€12, commuter train + SL ticket ~€15 total. Bromma (BMA) close-in, mostly domestic.\n- **City transport:** SL app, contactless bank card works; single ~€3.50, 24h ~€15.\n\n### Gothenburg (Göteborg)\n- **Stay:** Centrum / Avenyn, Haga (old wooden houses, cosy), Majorna (local, value).\n- **Hotels:** dorm €28–€45; budget €75–€110; mid-range €115–€175; premium €200+.\n- **Must-see:** Haga district + giant cinnamon buns, Universeum science centre (~€25),\n  Liseberg amusement park (~€35–€55, seasonal), archipelago islands by tram+ferry\n  (Vrångö, Styrsö — included in transit ticket), Feskekôrka fish hall, Volvo Museum (~€15).\n- **Airport:** Landvetter (GOT); bus ~30 min €10.\n- Stockholm–Gothenburg train ~3h, from €20 booked early (SJ).\n\n### Other Sweden highlights\n- **Malmö:** Turning Torso, Malmöhus, day trip to Copenhagen over Øresund Bridge (train 40 min).\n- **Uppsala:** cathedral, university, Viking mounds at Gamla Uppsala; 40 min from Stockholm.\n- **Kiruna / Abisko:** northern lights (Abisko is one of the world's best aurora spots),\n  ICEHOTEL in Jukkasjärvi (Dec–Apr), Sami culture, midnight sun hiking.\n- **Gotland / Visby:** medieval walled town, summer island; ferry from Nynäshamn/Oskarshamn.\n- **Dalarna (Mora, Rättvik):** red cottages, Lake Siljan, classic Swedish summer, Midsummer.\n- **Swedish Lapland:** dog sledding, snowmobile, Kungsleden hiking trail.\n\n### Sweden transport logic\n- SJ trains: Stockholm–Gothenburg 3h, Stockholm–Malmö 4.5h, Stockholm–Copenhagen ~5h\n  (direct Øresundståg/SJ), night trains to Kiruna/Abisko/Narvik (book sleeper early).\n- Domestic flights: SAS/Norwegian to Kiruna, Luleå, Umeå, Visby.\n- Ferries: Stockholm–Helsinki/Tallinn (overnight, from €40 deck/cabin deals),\n  Gothenburg–Frederikshavn (Denmark).\n\n---\n\n## Denmark\n\nCurrency: Danish krone (DKK), pegged to EUR (~7.46 DKK = €1). Cards everywhere.\nLanguage: Danish; excellent English. Tipping: not expected.\nAlcohol: freely sold, cheaper than Norway/Sweden; beer €6–€9 in bars.\n\n### Copenhagen (capital)\n- **Stay:** Indre By (old centre, premium), Vesterbro (hip, food scene, Meatpacking District),\n  Nørrebro (multicultural, value, cafés), Østerbro (quiet, local), Christianshavn (canals,\n  houseboats), Amager / Islands Brygge (value, near airport metro).\n- **Hotels:** dorm €35–€55; budget €90–€130; mid-range €140–€220; premium €260–€450.\n  Copenhagen is one of Europe's priciest hotel cities; book early.\n- **Must-see:** Nyhavn harbour (free), Tivoli Gardens (~€22 entry, rides extra; magical at\n  Christmas/Halloween), Little Mermaid (free, small!), Rosenborg Castle (~€18),\n  Christiansborg tower (free views), Freetown Christiania (be respectful, no photos on\n  Pusher Street), Reffen street food, canal boat tour (~€15–€20), Louisiana Museum of\n  Modern Art in Humlebæk (~€20 + train), bike rental (~€15–€20/day — do as locals do).\n- **Airport:** Kastrup (CPH) 8 km; metro 15 min ~€5 — one of Europe's easiest airport links.\n- **City transport:** metro 24/7; City Pass 24h ~€12; cycling is the default.\n\n### Aarhus\n- **Stay:** Latinerkvarteret (old town), Aarhus Ø (modern harbour), near station (value).\n- **Hotels:** dorm €30–€45; budget €80–€115; mid-range €120–€180.\n- **Must-see:** ARoS art museum + Rainbow Panorama (~€20), Den Gamle By open-air museum\n  (~€20), Latin Quarter cafés, Infinite Bridge, Moesgaard Museum (Viking, ~€20).\n- Copenhagen–Aarhus train ~3h; ferry+bus via Odden faster sometimes.\n\n### Other Denmark highlights\n- **Odense:** Hans Christian Andersen's birthplace, fairy-tale old town.\n- **Billund:** LEGOLAND (~€55), LEGO House (~€40) — family pilgrimage.\n- **Ribe:** Denmark's oldest town, Viking history, Wadden Sea.\n- **Skagen:** northern tip, two seas meet, famous light, painters.\n- **Bornholm:** Baltic island, smoked herring, round churches; ferry from Køge/Ystad.\n- **Faroe Islands & Greenland:** autonomous territories; dramatic, expensive, fly via\n  Copenhagen (Atlantic Airways / Air Greenland). Separate planning needed.\n\n### Denmark transport logic\n- DSB trains: Copenhagen–Odense 1.5h, Copenhagen–Aarhus 3h, Copenhagen–Malmö 40 min,\n  Copenhagen–Hamburg ~4.5–5h. Orange tickets = cheap advance fares.\n- Domestic flights minimal (Copenhagen–Aalborg/Aarhus/Billund) — train usually better.\n\n---\n\n## Finland\n\nCurrency: euro (EUR). Cards everywhere. Language: Finnish (and Swedish); great English.\nTipping: not expected. Sauna is a way of life — see etiquette below.\n\n### Helsinki (capital)\n- **Stay:** Kamppi / Kluuvi (central), Kallio (hip, bars, value), Punavuori / Design District\n  (boutiques), Katajanokka (harbour, quiet), Pasila (value, transport hub).\n- **Hotels:** dorm €30–€45; budget €75–€110; mid-range €115–€175; premium €200–€320.\n  Helsinki is the best-value Nordic capital.\n- **Must-see:** Suomenlinna sea fortress (ferry ~€3 with HSL ticket, UNESCO), Helsinki\n  Cathedral + Senate Square (free), Temppeliaukio Rock Church (~€8), Löyly sauna + sea swim\n  (~€23), Allas Sea Pool (~€18), Design Museum (~€15), Oodi library (free, architecture),\n  Market Square + Old Market Hall (salmon soup ~€12), day trip to Porvoo (bus 1h, wooden\n  old town) or Tallinn ferry (2h, from €20 return deals).\n- **Airport:** Helsinki-Vantaa (HEL); train 30 min ~€4.50 — excellent.\n- **City transport:** HSL app; single ~€3.20, day ticket ~€9.\n\n### Rovaniemi (Lapland, Santa Claus)\n- **Stay:** city centre, Santa Claus Village cabins (premium, book early for December),\n  riverside resorts.\n- **Hotels:** dorm €35–€55; budget €90–€130; mid-range €140–€220; glass igloos €300–€600+\n  (bucket-list, book months ahead).\n- **Must-see:** Santa Claus Village on Arctic Circle (free entry; photos/activities extra),\n  Arktikum museum (~€15), northern lights tours (~€100–€150), husky/reindeer safaris\n  (€120–€200), snowmobile, ice fishing, Ranua Wildlife Park (~€20).\n- **Airport:** Rovaniemi (RVN); bus ~€7. Night train from Helsinki (~12h, sleeper cabins\n  from €80–€150 booked early — VR).\n\n### Other Finland highlights\n- **Tampere:** sauna capital, lakes, Moomin Museum (~€15), Pyynikki tower doughnuts.\n- **Turku:** oldest city, castle, cathedral, archipelago ferries.\n- **Levi / Ylläs / Saariselkä:** ski resorts + aurora; Kakslauttanen glass igloos.\n- **Finnish Lakeland (Kuopio, Savonlinna):** summer cottages, lake cruises, Olavinlinna castle.\n- **Åland Islands:** Swedish-speaking archipelago, ferry from Turku/Stockholm, cycling.\n\n### Finland transport logic\n- VR trains: Helsinki–Tampere 1.5h, Helsinki–Turku 2h, Helsinki–Rovaniemi night train.\n  Advance fares from €10–€20.\n- Ferries: Helsinki–Tallinn 2h (Tallink, Viking, Eckerö), Helsinki–Stockholm overnight\n  (Silja/Viking, party + scenery), Turku–Stockholm.\n- Domestic flights Finnair to Lapland (Rovaniemi, Kittilä, Ivalo, Kuusamo).\n\n\n---\n\n## Iceland\n\nCurrency: Icelandic króna (ISK). Cards everywhere, even for tiny amounts.\nLanguage: Icelandic; excellent English. Tipping: not expected.\nNote: Iceland is Nordic, not geographically Scandinavian, but almost always combined\nin \"Scandinavia\" trips. It is the most expensive destination in this guide.\n\n### Reykjavik (capital)\n- **Stay:** Miðborg / 101 downtown (walkable, nightlife), Laugardalur (value, near pools),\n  Grandi harbour (food halls, whale watching).\n- **Hotels:** dorm €40–€60; budget €110–€150; mid-range €160–€240; premium €280–€450.\n- **Must-see:** Hallgrímskirkja tower (~€10), Harpa concert hall (free to enter),\n  Sun Voyager, Old Harbour whale watching (~€90–€120), Sky Lagoon (~€65) or Blue Lagoon\n  near airport (~€90–€120, book weeks ahead), Perlan museum + ice cave (~€35),\n  food walk / hot dog at Bæjarins Beztu (~€5).\n- **Airport:** Keflavík (KEF) 50 km; Flybus ~45–60 min, ~€25–€30; no trains in Iceland.\n  Domestic airport (RKV) in city for Akureyri/Ísafjörður flights.\n\n### Iceland beyond Reykjavik\n- **Golden Circle (day trip):** Þingvellir National Park, Geysir, Gullfoss waterfall;\n  tour ~€70–€100 or self-drive.\n- **South Coast:** Seljalandsfoss, Skógafoss, Reynisfjara black beach (dangerous waves —\n  stay back), Vík; 2 days minimum to Jökulsárlón glacier lagoon + Diamond Beach.\n- **Snæfellsnes Peninsula:** Kirkjufell, lava fields, \"Iceland in miniature\", 2 days.\n- **Ring Road (Route 1):** full loop 7–10 days minimum, 10–14 ideal; summer best,\n  winter requires experience + flexible plans.\n- **Akureyri / Mývatn (north):** whale watching Húsavík, geothermal baths, Dettifoss.\n- **Ice caves:** Vatnajökull, Nov–Mar only, guided ~€150–€200.\n- **Northern lights:** Sep–Apr, away from city lights; aurora forecast + cloud cover matter.\n- **Driving:** rent 4x4 in winter; check road.is and vedur.is daily; fuel ~€2+/litre;\n  never drive off-road (illegal, fines).\n\n---\n\n## Seasons, Weather, Northern Lights, Midnight Sun\n\n- **Winter (Nov–Mar):** snow, short days (Oslo/Stockholm/Helsinki ~6h daylight in Dec;\n  Tromsø/Rovaniemi polar night), northern lights season, Christmas markets (Copenhagen\n  Tivoli, Stockholm Gamla Stan, Helsinki, Gothenburg Liseberg), skiing, sauna season.\n  Temps: capitals -5 to +2°C; Lapland -10 to -25°C; Iceland windy 0°C-ish.\n- **Spring (Apr–May):** melting snow, waterfalls peak in Iceland/Norway, fewer crowds,\n  lower prices; aurora until early Apr in far north.\n- **Summer (Jun–Aug):** midnight sun above Arctic Circle (late May–late Jul), white nights\n  in capitals, festivals, archipelagos, hiking, swimming. Peak prices, book hotels early.\n  Temps 18–25°C capitals; Norway fjords 15–22°C. Midsummer (late Jun) is a huge holiday\n  in Sweden/Finland — cities empty, countryside parties; some services closed.\n- **Autumn (Sep–Oct):** golden colours in Lapland (ruska), aurora returns late Aug/Sep,\n  shoulder prices, harvest food. Bergen/Iceland get stormy.\n- **Northern lights odds:** need darkness + clear sky + solar activity. Best bases:\n  Tromsø, Abisko, Rovaniemi/Levi, Iceland (away from Reykjavik), Kiruna. Stay 3+ nights\n  in aurora regions to raise odds; tours drive to clear skies (~€100–€180).\n- **Packing:** layers always; waterproof shell; winter: thermal base, insulated boots,\n  spikes for icy pavements; summer: light jacket, swimsuit for sauna/lakes, sleep mask\n  for white nights.\n\n## Budget Tiers (per person per day, estimates)\n\nExcluding international flights. Norway/Iceland at top of ranges; Finland/Denmark\n(outside Copenhagen) at bottom.\n\n- **Backpacker (€60–€100/day):** hostel dorm or budget cabin, supermarket breakfast,\n  lunch deals (dagens lunch in Sweden ~€11–€14), free sights, city transit passes,\n  limited alcohol (buy beer in supermarkets where legal).\n- **Mid-range (€140–€230/day):** 3–4★ hotel (shared double halves cost), one restaurant\n  meal/day (€25–€45), paid sights/tours, trains booked early, occasional taxi.\n- **Premium (€300–€550+/day):** 4–5★ or design hotels, fine dining (Nordic tasting menus\n  €120–€250), private tours, domestic flights, glass igloos, Hurtigruten suites.\n- **Money savers:** lunch specials vs dinner prices; tap water free and excellent;\n  museum free days; city cards only if visiting 3+ paid sights/day (do the maths);\n  book trains/flights/hotels 6–10 weeks ahead; shoulder season (May, Sep) saves 20–40%.\n\n## Food Guide\n\n- **Norway:** brown cheese (brunost), salmon, fish soup, reindeer, cloudberries,\n  cinnamon/cardamom buns, hot dogs (pølse). Restaurant mains €28–€45.\n- **Sweden:** meatballs with lingonberry, pickled herring, gravlax, fika culture,\n  smörgåsbord, surströmming (fermented herring — dare food). Mains €22–€38.\n- **Denmark:** smørrebrød open sandwiches (€12–€20), New Nordic cuisine (Noma effect),\n  Danish pastries (wienerbrød), hot dogs, craft beer. Mains €25–€42.\n- **Finland:** salmon soup, Karelian pies, rye bread, reindeer, cloudberry + leipäjuusto,\n  salmiakki (salty liquorice), korvapuusti cinnamon buns. Mains €20–€34.\n- **Iceland:** lamb soup, skyr, hot dogs, fresh cod, rye bread baked in geothermal ground,\n  fermented shark (hákarl — dare). Mains €30–€48.\n- **Vegetarian/vegan:** capitals are excellent; rural areas improving; supermarkets\n  (Rema 1000, Coop, ICA, S-Market, Bónus in Iceland) are budget lifelines.\n\n## Practical Tips\n\n- **Money:** cards/contactless everywhere; cash almost unnecessary (Sweden especially).\n  Currencies: NOK, SEK, DKK, EUR (Finland), ISK. ATMs widely available.\n- **Tipping:** not expected anywhere in the Nordics; service included. Round up or\n  add 5–10% only for exceptional service.\n- **Alcohol:** Norway Vinmonopolet, Sweden Systembolaget, Finland Alko (state shops,\n  limited hours, closed Sundays); Denmark/Iceland freer but pricey. Drinking age 18\n  (20 for spirits in Sweden/Norway shops).\n- **Sauna etiquette (Finland especially):** shower before, usually nude (separate or\n  private), sit on a towel, throw water on stones (löyly) politely — ask others first,\n  cool off between rounds, hydrate. Public saunas: Löyly/Allas (Helsinki), SALT (Oslo),\n  Sky Lagoon/Blue Lagoon (Iceland, swimsuits required there).\n- **Language:** English is near-universal in cities/tourism; a few words (tack/takk/\n  tak/kiitos/takk fyrir) earn smiles.\n- **Safety:** among the world's safest regions; main risks are weather, icy pavements,\n  Iceland nature (waves, rivers, storms), and expensive mistakes (parking fines, speeding).\n- **Connectivity:** EU roaming in Sweden/Denmark/Finland; Norway/Iceland included in most\n  EU plans (EEA) — check. eSIMs work well. Wi-Fi everywhere.\n- **Power:** Type C/F plugs, 230V (same as most of Europe).\n- **Sustainability:** locals value nature; allemansrätten (right to roam) in Sweden/\n  Norway/Finland — camp responsibly, leave no trace, respect private land near homes.\n- **Booking lead times:** glass igloos / December Lapland / Tivoli Christmas / Blue Lagoon:\n  weeks–months ahead. Trains: cheap fares release ~60–90 days ahead.\n\n## Inter-City Transport Cheat Sheet (estimates)\n\n- Copenhagen ↔ Malmö: train 40 min, €12–€18. Copenhagen ↔ Stockholm: train ~5h, €30–€70\n  advance; flight 1h15. Copenhagen ↔ Oslo: flight 1h15, €40–€110; ferry overnight.\n- Stockholm ↔ Oslo: train ~6h, €30–€65; flight 1h. Stockholm ↔ Helsinki: overnight ferry\n  16h from €40 (cabin deals), flight 1h. Helsinki ↔ Tallinn: ferry 2h from €20.\n- Oslo ↔ Bergen: train 7h €25–€90 (book early), flight 55 min. Bergen ↔ Tromsø: flight\n  via Oslo, or Hurtigruten coastal ship (days).\n- Helsinki ↔ Rovaniemi: night train 12h, sleeper €80–€150; flight 1h20, €60–€140.\n- Reykjavik: only flights in/out (KEF hub); combine Iceland as stopover (Icelandair/PLAY\n  stopover programmes) or separate leg. No ferries except Smyril Line via Faroe Islands\n  (slow, scenic, from Denmark).\n- Riga (Aum's base) ↔ Nordics: airBaltic/Ryanair to Stockholm, Oslo, Copenhagen, Helsinki,\n  Tampere, Bergen, Reykjavik (seasonal) — typically €30–€120 one way booked early.\n  Always verify live with the flights tool.\n\n## Sample Itineraries\n\n### 3 days — Copenhagen long weekend (mid-range, est. €450–€650 pp excl. flights)\n- Day 1: Nyhavn, canal tour, Christiansborg tower, dinner Vesterbro/Meatpacking.\n- Day 2: Rosenborg, Torvehallerne food hall, bike to Christiania + Reffen, Tivoli evening.\n- Day 3: Louisiana Museum day trip or Malmö over the bridge; fly home from CPH.\n\n### 3 days — Stockholm (mid-range, est. €420–€600 pp)\n- Day 1: Gamla Stan, Royal Palace, fika, Södermalm evening.\n- Day 2: Vasa Museum + Skansen (Djurgården), Fotografiska sunset.\n- Day 3: archipelago boat to Vaxholm, metro art, depart.\n\n### 5 days — Norway fjords (mid-range, est. €800–€1,200 pp)\n- Day 1: Oslo (Opera roof, MUNCH, sauna).\n- Day 2: Bergen Railway to Flåm (via Myrdal), fjord cruise to Gudvangen, bus to Voss/Bergen.\n- Day 3: Bergen Bryggen + Fløibanen.\n- Day 4: Hardangerfjord day trip or Ulriken hike.\n- Day 5: fly out of Bergen.\n\n### 5 days — Lapland aurora (winter, mid-range, est. €900–€1,400 pp)\n- Day 1: fly Helsinki → Rovaniemi (or night train), Santa Claus Village.\n- Day 2: husky safari, Arktikum, aurora tour night 1.\n- Day 3: reindeer farm, ice fishing, aurora hunting night 2 (or glass igloo splurge).\n- Day 4: snowmobile or Ranua zoo, sauna evening.\n- Day 5: fly home. (Swap Rovaniemi for Tromsø for fjords + whales Nov–Jan.)\n\n### 7 days — Nordic capitals loop (mid-range, est. €1,200–€1,800 pp)\n- Days 1–2: Copenhagen (Tivoli, Nyhavn, bikes).\n- Day 3: train to Stockholm (5h) via Malmö; Gamla Stan evening.\n- Day 4: Vasa + Skansen + archipelago.\n- Day 5: overnight ferry Stockholm → Helsinki (cabin, sauna on board).\n- Day 6: Helsinki (Suomenlinna, Löyly sauna, Design District).\n- Day 7: Tallinn day trip by ferry or fly home from HEL.\n\n### 7 days — Iceland Ring Road highlights (summer, mid-range, est. €1,400–€2,000 pp)\n- Day 1: Reykjavik + Sky Lagoon. Day 2: Golden Circle. Days 3–4: South Coast to\n  Jökulsárlón. Day 5: East Fjords. Day 6: Mývatn + Dettifoss. Day 7: Akureyri, fly/drive\n  back (or extend to 10 days for Snæfellsnes + Westfjords).\n\n## Common Traveller Questions (quick answers)\n\n- **Cheapest Nordic capital?** Helsinki, then Stockholm (outside peak). Oslo/Copenhagen/\n  Reykjavik priciest.\n- **Best first trip?** Copenhagen + Stockholm, or Norway fjords in summer, Lapland in winter.\n- **Northern lights guarantee?** None — maximise nights (3+), go Sep–Mar, pick Tromsø/\n  Abisko/Lapland, book flexible aurora tours.\n- **Do I need cash?** Almost never. Card + phone pay everywhere.\n- **Is tap water drinkable?** Yes — among the best in the world, including Iceland's\n  (slight sulphur smell in hot water is normal).\n- **When is it dark/light?** December: capitals ~6h daylight, Arctic polar night.\n  June: white nights everywhere, midnight sun in the north.\n`;\n\n// Split into ~1200-char chunks on paragraph boundaries for embedding.\nconst paragraphs = guide.split(/\\n\\s*\\n/);\nconst chunks = [];\nlet current = '';\nfor (const p of paragraphs) {\n  if ((current + '\\n\\n' + p).length > 1200 && current) { chunks.push(current); current = p; }\n  else { current = current ? current + '\\n\\n' + p : p; }\n}\nif (current) chunks.push(current);\nreturn chunks.map((text, i) => ({ json: { text, chunk: i, source: 'scandinavia-guide.md' } }));\n"
+      },
+      "id": "bd11e2ff-2f5f-4ee8-995c-26d8dc57c4a7",
+      "name": "Knowledge Base Chunks",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        240,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "dataType": "json",
+        "jsonMode": "expressionData",
+        "jsonData": "={{ $json.text }}",
+        "textSplittingMode": "custom",
+        "options": {
+          "metadata": {
+            "metadataValues": [
+              {
+                "name": "source",
+                "value": "={{ $json.source }}"
+              }
+            ]
+          }
+        }
+      },
+      "id": "c0252f11-fb5c-47fc-b084-16758f418b89",
+      "name": "Default Data Loader",
+      "type": "@n8n/n8n-nodes-langchain.documentDefaultDataLoader",
+      "typeVersion": 1.1,
+      "position": [
+        480,
+        220
+      ]
+    },
+    {
+      "parameters": {
+        "chunkSize": 1200,
+        "chunkOverlap": 150
+      },
+      "id": "9ed698c4-b0ff-4bbf-b068-7bc1f0d546ef",
+      "name": "Recursive Character Text Splitter",
+      "type": "@n8n/n8n-nodes-langchain.textSplitterRecursiveCharacterTextSplitter",
+      "typeVersion": 1,
+      "position": [
+        480,
+        420
+      ]
+    },
+    {
+      "parameters": {
+        "modelName": "models/text-embedding-004"
+      },
+      "id": "85e382ca-a736-4cd4-928c-638d465346de",
+      "name": "Embeddings Google Gemini",
+      "type": "@n8n/n8n-nodes-langchain.embeddingsGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        720,
+        420
+      ],
+      "credentials": {
+        "googlePalmApi": {
+          "id": "REPLACE_WITH_YOUR_CREDENTIAL_ID",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "insert",
+        "memoryKey": "scandinavia_kb"
+      },
+      "id": "d8440b28-2370-4dec-bf0b-b39cdefb1008",
+      "name": "Simple Vector Store (Insert)",
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreInMemory",
+      "typeVersion": 1.3,
+      "position": [
+        720,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Manual Trigger": {
+      "main": [
+        [
+          {
+            "node": "Knowledge Base Chunks",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Knowledge Base Chunks": {
+      "main": [
+        [
+          {
+            "node": "Simple Vector Store (Insert)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Default Data Loader": {
+      "ai_document": [
+        [
+          {
+            "node": "Simple Vector Store (Insert)",
+            "type": "ai_document",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Recursive Character Text Splitter": {
+      "ai_textSplitter": [
+        [
+          {
+            "node": "Default Data Loader",
+            "type": "ai_textSplitter",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings Google Gemini": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Simple Vector Store (Insert)",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {}
+}

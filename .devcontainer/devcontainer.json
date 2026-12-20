@@ -1,0 +1,1 @@
+{"customizations":{"vscode":{"extensions":["dbaeumer.vscode-eslint","esbenp.prettier-vscode"]}},"forwardPorts":[3000],"image":"mcr.microsoft.com/devcontainers/javascript-node:20","name":"Scandinavian Travel Assistant","portsAttributes":{"3000":{"label":"Travel Assistant App","onAutoForward":"openBrowser"}},"postCreateCommand":"cd app && npm test"}

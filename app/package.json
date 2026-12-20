@@ -1,0 +1,1 @@
+{"description":"AI itinerary and quote studio for Scandinavia — draft, human-approve, send. Zero-dependency Node app; live mode via n8n RAG workflow.","engines":{"node":">=18"},"license":"MIT","main":"server.js","name":"scandinavian-travel-assistant","scripts":{"start":"node server.js","test":"node test/smoke.js"},"version":"1.0.0"}

@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Scandinavian Travel Assistant</title><link rel="stylesheet" href="/style.css"></head>
+<body>
+<header><div class="logo">🧭</div><div><h1>Scandinavian Travel Assistant</h1><p>AI itinerary & quote studio — draft, approve, send.</p></div><span id="mode" class="badge">…</span></header>
+<main>
+<section class="card">
+<h2>New trip</h2>
+<form id="tripForm">
+<label>Client name<input name="clientName" required placeholder="Jane Smith"></label>
+<label>Client email<input name="clientEmail" type="email" required placeholder="jane@example.com"></label>
+<label>Origin<input name="origin" value="Riga"></label>
+<label>Destination<input name="destination" required placeholder="Copenhagen"></label>
+<label>Start date<input name="startDate" type="date" required></label>
+<label>End date<input name="endDate" type="date" required></label>
+<label>Travellers<input name="travellers" type="number" min="1" value="2"></label>
+<label>Budget €<input name="budget" type="number" min="0" value="1200"></label>
+<label class="wide">Interests<input name="interests" placeholder="food, design, northern lights"></label>
+<label class="wide">Notes<textarea name="notes" rows="2" placeholder="Anything the client asked for…"></textarea></label>
+<button class="primary wide" type="submit">Generate itinerary</button>
+</form>
+<p id="formMsg" class="msg"></p>
+</section>
+
+<section class="card" id="quoteCard" hidden>
+<div class="row"><h2>Quote</h2><span id="status" class="badge"></span></div>
+<div id="quoteView"></div>
+<details><summary>Edit quote</summary>
+<label>Summary<textarea id="editSummary" rows="4"></textarea></label>
+<label>Budget lines (label:amount per line)<textarea id="editBudget" rows="5"></textarea></label>
+<button id="saveEdit">Save edits</button>
+</details>
+<div class="actions">
+<button id="approveBtn" class="primary">Approve quote</button>
+<button id="sendBtn" disabled>Send to client</button>
+<a id="printLink" target="_blank">Printable quote ↗</a>
+</div>
+<p id="quoteMsg" class="msg"></p>
+</section>
+
+<section class="card"><h2>Saved quotes</h2><div id="list"></div></section>
+</main>
+<script src="/app.js"></script>
+</body></html>
