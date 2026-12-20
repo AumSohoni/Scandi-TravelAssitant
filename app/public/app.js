@@ -36,25 +36,78 @@ function flagSVG(code) {
 }
 let sceneSeq = 0;
 function sceneSVG(info) {
-  const id = 'sky' + (++sceneSeq);
-  const houses = info.houses.map((c, i) => {
-    const x = 70 + i * 150, h = 52 + (i % 3) * 16;
-    return `<g><rect x="${x}" y="${196 - h}" width="86" height="${h}" fill="${c}"/><path d="M${x - 6} ${196 - h} L${x + 43} ${168 - h} L${x + 92} ${196 - h} Z" fill="#1C2822"/>
-      <rect x="${x + 14}" y="${182 - h}" width="13" height="16" fill="#DDF59A"/><rect x="${x + 38}" y="${182 - h}" width="13" height="16" fill="#F7F8F4"/><rect x="${x + 60}" y="${182 - h}" width="13" height="16" fill="#DDF59A"/></g>`;
-  }).join('');
-  const aurora = info.aurora ? `<path d="M-20 70 Q220 10 460 55 T900 35" stroke="#DDF59A" stroke-width="17" fill="none" opacity=".5" stroke-linecap="round"/>
-    <path d="M-20 92 Q260 35 520 78 T900 58" stroke="#CFE3C4" stroke-width="11" fill="none" opacity=".45" stroke-linecap="round"/>` : '';
-  const snow = info.snow ? `<path d="M0 150 L150 82 L265 150 L390 72 L520 150 L660 88 L800 150 V230 H0 Z" fill="#eaf3fb"/>
-    <path d="M390 72 L425 96 L390 106 L356 94 Z" fill="#fff"/>` : '';
-  return `<svg class="scene" viewBox="0 0 800 230" preserveAspectRatio="xMidYMid slice" role="img" aria-label="${esc(info.city)}, ${esc(info.country)} illustration">
-    <defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${info.sky[0]}"/><stop offset="1" stop-color="${info.sky[1]}"/></linearGradient></defs>
-    <rect width="800" height="230" fill="url(#${id})"/>${aurora}
-    <circle cx="688" cy="52" r="30" fill="${info.sun}"/><circle cx="688" cy="52" r="44" fill="${info.sun}" opacity=".25"/>
-    <path d="M0 158 L140 84 L255 158 L380 66 L515 158 L645 92 L800 158 V230 H0 Z" fill="${info.hills}" opacity=".82"/>${snow}
-    ${houses}
-    <rect y="196" width="800" height="34" fill="#2E4A3C"/>
-    <path d="M0 208 q40-10 80 0 t80 0 t80 0 t80 0 t80 0 t80 0 t80 0 t80 0 t80 0 t80 0" stroke="#DDF59A" stroke-width="4" fill="none" opacity=".85"/>
-    <path d="M0 221 q40-9 80 0 t80 0 t80 0 t80 0 t80 0 t80 0 t80 0 t80 0 t80 0 t80 0" stroke="#CFE3C4" stroke-width="3" fill="none" opacity=".7"/>
+  const n = ++sceneSeq, g = 'g' + n;
+  const night = !!info.aurora;
+  const skyTop = night ? '#16241C' : '#7FA88F', skyMid = night ? '#2E4A3C' : '#B9D2B4', skyBot = night ? '#668C75' : '#EEF3DC';
+  const pine = (x, y, s, c) => `<g transform="translate(${x} ${y}) scale(${s})" fill="${c}">
+    <rect x="-1.6" y="-7" width="3.2" height="8" fill="#4A3428"/>
+    <path d="M0-34 L7-18 H3.4 L9-6 H-9 L-3.4-18 H-7 Z"/></g>`;
+  const trees = [[18,196,1.15],[44,200,.85],[742,198,1.2],[716,202,.8],[770,204,.9],[96,204,.65],[676,205,.6]]
+    .map(([x,y,s]) => pine(x,y,s,night?'#101d16':'#22382D')).join('');
+  const house = (x, w, h, c, roof, lit) => {
+    const y = 202 - h, cols = Math.max(2, Math.round(w / 26)), rows = Math.max(2, Math.round(h / 30));
+    let win = '';
+    for (let r = 0; r < rows; r++) for (let col = 0; col < cols; col++) {
+      const wx = x + 10 + col * ((w - 20) / cols), wy = y + 16 + r * ((h - 34) / rows);
+      const warm = (r * 3 + col + lit) % 3 !== 0;
+      win += `<rect x="${wx.toFixed(1)}" y="${wy.toFixed(1)}" width="9" height="12" rx="1.5" fill="${warm ? '#FFE9A8' : '#DCE8DC'}" opacity="${warm ? .96 : .75}"/><rect x="${(wx+4).toFixed(1)}" y="${wy.toFixed(1)}" width="1.1" height="12" fill="${c}" opacity=".55"/>`;
+    }
+    return `<g>
+      <rect x="${x+w-16}" y="${y-17}" width="8" height="15" fill="#6B4A3A"/><rect x="${x+w-18}" y="${y-19}" width="12" height="4" rx="1" fill="#4A3428"/>
+      <path d="M${x-5} ${y+3} L${x+w/2} ${y-24} L${x+w+5} ${y+3} Z" fill="${roof}"/>
+      <path d="M${x-5} ${y+3} L${x+w/2} ${y-24} L${x+w/2} ${y+3} Z" fill="#fff" opacity=".10"/>
+      <rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${c}"/>
+      <rect x="${x+w-9}" y="${y}" width="9" height="${h}" fill="#1C2822" opacity=".14"/>
+      <rect x="${x}" y="${y}" width="${w}" height="3" fill="#fff" opacity=".22"/>${win}
+      <rect x="${x+w/2-7}" y="${202-24}" width="14" height="24" rx="6" fill="#2B211C"/><circle cx="${x+w/2+3.5}" cy="${202-12}" r="1.4" fill="#F3DFA7"/>
+      <rect x="${x+3}" y="198" width="${w-6}" height="4" rx="2" fill="#1C2822" opacity=".22"/></g>`;
+  };
+  const specs = [[118,74,76],[198,62,98],[266,82,66],[354,58,108],[418,78,80],[502,64,94],[572,84,70]];
+  const roofs = ['#33413A','#4A3428','#2E3B34','#51382C','#33413A','#423128','#2E3B34'];
+  const houses = specs.map(([x,w,h],i) => house(x,w,h,info.houses[i%info.houses.length],roofs[i],i)).join('');
+  const refl = specs.map(([x,w],i) => `<rect x="${x+6}" y="214" width="${w-12}" height="3" rx="1.5" fill="${info.houses[i%info.houses.length]}" opacity=".34"/>
+    <rect x="${x+16}" y="223" width="${w-32}" height="2.4" rx="1.2" fill="#FFE9A8" opacity=".30"/>
+    <rect x="${x+10}" y="231" width="${w-20}" height="2" rx="1" fill="#CFE3C4" opacity=".22"/>`).join('');
+  const stars = night ? Array.from({length:42},(_,i)=>`<circle cx="${(i*67)%800}" cy="${12+(i*29)%86}" r="${i%5?1:1.7}" fill="#fff" opacity="${.35+(i%4)*.15}"/>`).join('') : '';
+  const aurora = night ? `<g fill="none" stroke-linecap="round">
+    <path d="M-30 84 C180 18 360 96 560 42 C670 14 760 34 840 8" stroke="#DDF59A" stroke-width="26" opacity=".20"/>
+    <path d="M-30 78 C180 16 360 88 560 36 C670 10 760 28 840 4" stroke="#A8E6B0" stroke-width="12" opacity=".38"/>
+    <path d="M-30 96 C200 38 390 112 590 58 C700 30 770 48 840 26" stroke="#CFE3C4" stroke-width="7" opacity=".30"/></g>` : '';
+  const clouds = night ? '' : `<g fill="#FFFFFF">
+    <g opacity=".72"><ellipse cx="150" cy="52" rx="62" ry="15"/><ellipse cx="190" cy="43" rx="42" ry="14"/><ellipse cx="112" cy="44" rx="34" ry="11"/></g>
+    <g opacity=".5"><ellipse cx="520" cy="36" rx="74" ry="13"/><ellipse cx="566" cy="28" rx="44" ry="11"/></g>
+    <g opacity=".38"><ellipse cx="356" cy="74" rx="52" ry="10"/></g></g>`;
+  const birds = night ? '' : `<g stroke="#2E4A3C" stroke-width="2" fill="none" stroke-linecap="round" opacity=".65">
+    <path d="M250 58 q7-7 14 0 q7-7 14 0"/><path d="M306 76 q5-5 11 0 q5-5 11 0"/><path d="M612 84 q6-6 12 0 q6-6 12 0"/></g>`;
+  const snowCaps = `<g fill="#F7FAF2">
+    <path d="M196 58 L226 88 L206 82 L192 92 L176 80 Z"/><path d="M452 42 L488 78 L462 70 L446 82 L428 68 Z"/>
+    <path d="M664 66 L692 94 L672 88 L658 97 L646 86 Z"/></g>`;
+  return `<svg class="scene" viewBox="0 0 800 260" preserveAspectRatio="xMidYMid slice" role="img" aria-label="${esc(info.city)}, ${esc(info.country)} harbour illustration">
+  <defs>
+    <linearGradient id="${g}s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${skyTop}"/><stop offset=".55" stop-color="${skyMid}"/><stop offset="1" stop-color="${skyBot}"/></linearGradient>
+    <radialGradient id="${g}sun"><stop offset="0" stop-color="#FFF6C9"/><stop offset=".45" stop-color="${info.sun}"/><stop offset="1" stop-color="${info.sun}" stop-opacity="0"/></radialGradient>
+    <linearGradient id="${g}w" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3E5F4E"/><stop offset="1" stop-color="#16241C"/></linearGradient>
+    <linearGradient id="${g}m1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5F8570"/><stop offset="1" stop-color="#33473B"/></linearGradient>
+    <linearGradient id="${g}m2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2E4A3C"/><stop offset="1" stop-color="#1C2822"/></linearGradient>
+    <filter id="${g}grain"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/></filter>
+  </defs>
+  <rect width="800" height="260" fill="url(#${g}s)"/>${stars}${aurora}
+  <circle cx="678" cy="58" r="72" fill="url(#${g}sun)" opacity="${night?.55:.9}"/>
+  <circle cx="678" cy="58" r="${night?19:27}" fill="${night?'#F2F5E4':'#FFF3B0'}"/>
+  ${night?'<circle cx="670" cy="52" r="16" fill="#16241C" opacity=".18"/>':''}${clouds}${birds}
+  <path d="M-20 196 L96 104 L168 150 L196 58 L300 150 L372 96 L452 42 L560 148 L624 104 L664 66 L820 186 V260 H-20 Z" fill="url(#${g}m1)" opacity=".72"/>
+  ${snowCaps}
+  <path d="M-20 214 L70 140 L150 190 L238 116 L340 196 L438 128 L548 198 L640 138 L730 192 L820 150 V260 H-20 Z" fill="url(#${g}m2)" opacity=".88"/>
+  <path d="M0 202 H800 V260 H0 Z" fill="url(#${g}w)"/>
+  ${houses}${trees}
+  <rect y="202" width="800" height="5" fill="#101d16" opacity=".55"/>
+  ${refl}
+  <g stroke="#DDF59A" stroke-linecap="round" opacity=".5"><path d="M28 220 h44M92 234 h58M668 218 h62M706 236 h48M330 244 h70"/></g>
+  <g><rect x="52" y="210" width="118" height="5" rx="2" fill="#3A2A22"/>
+    ${[62,92,122,152].map(x=>`<rect x="${x}" y="214" width="5" height="17" fill="#2B211C"/>`).join('')}
+    <path d="M196 226 h58 l-10 13 h-38 Z" fill="#8A4B34"/><rect x="222" y="196" width="3" height="31" fill="#2B211C"/>
+    <path d="M226 198 L226 224 L248 224 Z" fill="#F7F8F4"/><path d="M221 204 L221 224 L205 224 Z" fill="#DDF59A"/></g>
+  <rect width="800" height="260" filter="url(#${g}grain)" opacity=".05"/>
   </svg>`;
 }
 const ICONS = {
