@@ -243,3 +243,21 @@ const today = new Date(); const fmt = d => d.toISOString().slice(0, 10);
 document.querySelector('[name=startDate]').value = fmt(new Date(today.getTime() + 30 * 864e5));
 document.querySelector('[name=endDate]').value = fmt(new Date(today.getTime() + 33 * 864e5));
 loadList();
+
+// sliding bottom-nav indicator + scroll tracking
+(function(){
+  const nav=document.querySelector('.bottom-nav'); if(!nav) return;
+  const links=[...nav.querySelectorAll('a[data-tab]')];
+  let lockUntil=0;
+  function setActive(i){ nav.style.setProperty('--i',i); nav.dataset.active=i;
+    links.forEach(a=>a.classList.toggle('active',+a.dataset.tab===i)); }
+  links.forEach(a=>a.addEventListener('click',()=>{ setActive(+a.dataset.tab); lockUntil=Date.now()+900; }));
+  const targets=[[document.getElementById('top'),0],[document.getElementById('plan'),1],
+    [document.getElementById('quoteCard'),1],[document.getElementById('saved'),2]].filter(([el])=>el);
+  const io=new IntersectionObserver(es=>{ if(Date.now()<lockUntil) return;
+    es.forEach(e=>{ if(e.isIntersecting && !e.target.hidden){
+      const t=targets.find(([el])=>el===e.target); if(t) setActive(t[1]); }});
+  },{rootMargin:'-35% 0px -55% 0px'});
+  targets.forEach(([el])=>io.observe(el));
+  setActive(1);
+})();

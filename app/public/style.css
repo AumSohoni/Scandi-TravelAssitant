@@ -5,7 +5,7 @@
 }
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
-body{margin:0;font-family:Inter,system-ui,-apple-system,"Segoe UI",Arial,sans-serif;background:var(--paper);color:var(--ink);-webkit-font-smoothing:antialiased}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Helvetica Neue",Inter,"Segoe UI",Arial,sans-serif;letter-spacing:-.011em;line-height:1.47;text-rendering:optimizeLegibility;background:var(--paper);color:var(--ink);-webkit-font-smoothing:antialiased}
 h1,h2,h3{font-weight:500;letter-spacing:-.02em}
 h2 em,.hero-line em,.brand em{font-style:italic;font-weight:400;color:var(--moss)}
 button,input,textarea{font:inherit}
@@ -190,3 +190,51 @@ footer{text-align:center;color:var(--muted);font-size:12.5px;padding:2px 16px}
   .sticky-price{width:100%;padding:6px 14px 0}
 }
 @media print{.hero,.steps,.form-card,.actions,.edit-box,footer,.bottom-nav{display:none}body{background:#fff}main{margin:0}}
+
+/* --- polish: SF Pro feel, sliding nav, responsive --- */
+h1,h2,h3,.hero-line{letter-spacing:-.022em}
+.card h2{font-size:27px;font-weight:590}
+.hero-line{font-weight:590}
+.brand h1{font-weight:640}
+.summary,.timeline p,.option p{letter-spacing:-.008em}
+.bottom-nav{--i:1}
+.nav-indicator{position:absolute;left:8px;top:8px;width:48px;height:48px;border-radius:50%;background:var(--ink);
+  transform:translateX(calc(var(--i)*54px));transition:transform .45s cubic-bezier(.34,1.35,.4,1);box-shadow:0 8px 20px rgba(28,40,34,.28)}
+.bottom-nav a{position:relative;z-index:1;background:transparent!important;-webkit-tap-highlight-color:transparent}
+.bottom-nav a.active{color:var(--lime)}
+.bottom-nav a:not(.active):hover{background:transparent;color:var(--ink)}
+.actions{overflow:visible;padding:9px 10px}
+.actions button{flex:0 1 auto;min-height:54px}
+button.send{padding-left:22px;padding-right:60px}
+button.send .btn-arrow{right:7px}
+.actions a{padding:12px 10px;min-height:44px;display:inline-flex;align-items:center}
+html,body{overflow-x:hidden;max-width:100%}
+img,svg{max-width:100%}
+.chip{min-height:44px}
+@media(max-width:700px){
+  body{padding-bottom:env(safe-area-inset-bottom)}
+  .bottom-nav{bottom:calc(14px + env(safe-area-inset-bottom))}
+  main{margin-bottom:calc(104px + env(safe-area-inset-bottom))}
+  input,textarea{font-size:16px}
+  .hero-line{font-size:clamp(34px,10.5vw,44px)}
+  .hero-sub{font-size:15px}
+  .steps li{padding:14px 16px}
+  .option-grid{grid-template-columns:1fr}
+  .actions{display:grid;grid-template-columns:1fr 1fr;border-radius:30px;padding:12px;gap:9px;bottom:calc(92px + env(safe-area-inset-bottom))}
+  .sticky-price{grid-column:1/-1;width:auto;padding:2px 8px 0}
+  .actions .primary,.actions .send{width:100%;padding-left:12px;padding-right:12px}
+  button.send{padding-right:54px}
+  .actions a{grid-column:1/-1;justify-content:center;padding:4px}
+  .budget-table td{padding:12px 4px}
+  .budget-table tr.total td:last-child{font-size:27px}
+  .quote-item .amount{font-size:17px}
+  .card-head{flex-wrap:wrap}
+}
+@media(max-width:380px){
+  main{padding:0 10px}.card{padding:17px}
+  .quote-card>.row,.quote-card .edit-box,.quote-card .actions,.quote-card .msg{margin-left:12px;margin-right:12px}
+  .meta span{font-size:12px}
+  .actions{grid-template-columns:1fr}
+  .actions a{grid-column:auto}
+}
+@media(prefers-reduced-motion:reduce){.nav-indicator{transition:none}html{scroll-behavior:auto}}
